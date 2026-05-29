@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan Keluar Parkir - Sistem Parkir GOR UNAIR</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <script src="https://unpkg.com/@zxing/library@latest"></script>
+  <style>
+    :root {
+      --unair-blue: #0056b3;
+      --unair-yellow: #FFD700;
+      --unair-light-blue: #e6f0ff;
+      --unair-dark-blue: #003366;
+      --success-green-bg: #d1e7dd;
+      --success-green-text: #0f5132;
+      --info-blue-bg: #cff4fc;
+      --info-blue-text: #055160;
+    }
+    
+    body {
+      background-color: #f0f2f5;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Header Styles */
+    .unair-header { 
+      background: linear-gradient(135deg, var(--unair-blue) 0%, var(--unair-dark-blue) 100%); 
+      color: white; 
+      padding: 1rem 0; 
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); 
+    }
+    .header-container { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px; 
+    }
+    .logo-container { 
+      display: flex; 
+      align-items: center; 
+    }
+    .logo-container img { 
+      height: 50px; 
+      margin-right: 15px; 
+    }
+    .logo-text h2 { 
+      margin: 0; 
+      font-size: 1.2rem; 
+      font-weight: 600; 
+    }
+    .logo-text p { 
+      margin: 0; 
+      font-size: 0.8rem; 
+      opacity: 0.9; 
+    }
+    .nav-menu { 
+      display: flex; 
+      list-style: none; 
+      margin: 0; 
+      padding: 0; 
+    }
+    .nav-item { 
+      margin-left: 1.5rem; 
+    }
+    .nav-link { 
+      color: white; 
+      text-decoration: none; 
+      font-weight: 500; 
+      padding: 0.5rem 0;
+      position: relative;
+    }
+    .nav-link:hover { 
+      color: var(--unair-yellow); 
+    }
+    .nav-link.active { 
+      color: var(--unair-yellow); 
+      font-weight: 700; 
+    }
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: var(--unair-yellow);
+    }
+    .main-content { 
+      padding-top: 2rem; 
+      padding-bottom: 3rem; 
+    }
+    
+    /* Section Styles */
+    .qr-section { 
+      background-color: white; 
+      border-radius: 12px; 
+      padding: 2rem; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border-top: 4px solid var(--unair-yellow);
+    }
+    .qr-scanner-container { 
+      border: 3px solid var(--unair-blue); 
+      border-radius: 10px; 
+      overflow: hidden; 
+      position: relative; 
+      background-color: var(--unair-dark-blue);
+    }
+    
+    /* Result Card */
+    #scan-results {
+        display: none;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        overflow: hidden;
+        border: 2px solid var(--unair-yellow);
+    }
+    .result-card-header {
+        background: linear-gradient(135deg, var(--unair-blue) 0%, var(--unair-dark-blue) 100%);
+        color: white;
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .result-card-header h3 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+    #vehicle-status {
+        font-size: 0.9rem;
+        padding: 0.4em 0.8em;
+        background-color: var(--unair-yellow);
+        color: var(--unair-dark-blue);
+        font-weight: bold;
+        border-radius: 20px;
+    }
+    .result-card-body {
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+    }
+    .detail-item {
+        background-color: var(--unair-light-blue);
+        padding: 1rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        border-left: 4px solid var(--unair-yellow);
+        transition: all 0.3s ease;
+    }
+    .detail-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .detail-item i {
+        font-size: 1.5rem;
+        color: var(--unair-dark-blue);
+        margin-right: 15px;
+        width: 30px;
+        text-align: center;
+    }
+    .detail-item-content p {
+        margin: 0;
+        color: var(--unair-blue);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .detail-item-content span {
+        font-weight: 600;
+        color: var(--unair-dark-blue);
+        font-size: 1.1rem;
+    }
+    .result-card-footer {
+        padding: 1.5rem;
+        background-color: var(--unair-light-blue);
+        border-top: 1px solid rgba(0,0,0,0.1);
+    }
+    #exit-status-alert {
+        display: block;
+        font-size: 1.1rem;
+        font-weight: 500;
+        text-align: center;
+        border-radius: 8px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .result-card-body { grid-template-columns: 1fr; }
+        .nav-menu { margin-top: 1rem; flex-wrap: wrap; justify-content: center; }
+        .nav-item { margin: 0 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="unair-header">
+    <div class="header-container">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='images/logo-unair.png') }}" alt="UNAIR Logo">
+            <div class="logo-text"><h2>SISTEM PARKIR GOR UNAIR</h2><p>Scan Keluar Parkir Kendaraan</p></div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="/" class="nav-link">Beranda</a></li>
+            <li class="nav-item"><a href="/services" class="nav-link">Scan Masuk</a></li>
+            <li class="nav-item"><a href="/courses" class="nav-link active">Scan Keluar</a></li>
+            <li class="nav-item"><a href="/team" class="nav-link">Info Kendaraan</a></li>
+            <li class="nav-item"><a href="/events" class="nav-link">Dashboard</a></li>
+        </ul>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="qr-section">
+            <div class="qr-scanner-container p-2">
+              <div id="scanner-placeholder" class="text-center p-5">
+                <i class="fa fa-spinner fa-spin fa-3x" style="color: var(--unair-yellow);"></i>
+                <p class="mt-3" style="color: white; font-weight: 600;">Mengaktifkan kamera...</p>
+              </div>
+              <video id="camera-feed" class="w-100 rounded" style="display: none;" playsinline></video>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="qr-section">
+            <div id="info-placeholder">
+                <div class="section-heading text-center text-md-start">
+                    <h6 class="text-uppercase" style="color: var(--unair-yellow);">Validasi Keluar Parkir</h6>
+                    <h2 class="fw-bold" style="color: var(--unair-dark-blue);">Scan QR Code Kendaraan</h2>
+                    <p class="lead text-secondary">Sistem akan otomatis memproses keluar parkir Anda.</p>
+                </div>
+            </div>
+            
+            <div id="loading-indicator" class="text-center py-5" style="display: none;">
+              <div class="spinner-border" style="width: 3rem; height: 3rem; color: var(--unair-yellow);" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <p class="mt-3 fs-5" style="color: var(--unair-blue);">Memproses data kendaraan...</p>
+            </div>
+
+            <div id="scan-results">
+                <div class="result-card-header">
+                    <h3 id="result-plate-number">---</h3>
+                    <span id="vehicle-status">STATUS</span>
+                </div>
+                <div class="result-card-body">
+                    <div class="detail-item">
+                        <i class="fas fa-user"></i>
+                        <div class="detail-item-content">
+                            <p>PEMILIK</p>
+                            <span id="result-owner">---</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <div class="detail-item-content">
+                            <p>DURASI PARKIR</p>
+                            <span id="result-duration">---</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <div class="detail-item-content">
+                            <p>WAKTU MASUK</p>
+                            <span id="result-time-in">---</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <div class="detail-item-content">
+                            <p>WAKTU KELUAR</p>
+                            <span id="result-time-out">---</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-card-footer">
+                    <div id="exit-status-alert" class="alert" role="alert"></div>
+                    <div class="d-grid mt-3">
+                        <button id="scan-again-btn" class="btn btn-primary">
+                          <i class="fa fa-redo me-2"></i>Scan Kendaraan Berikutnya
+                        </button>
+                    </div>
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+        const codeReader = new ZXing.BrowserQRCodeReader();
+        const videoElement = document.getElementById('camera-feed');
+        const scannerPlaceholder = document.getElementById('scanner-placeholder');
+        const infoPlaceholder = document.getElementById('info-placeholder');
+        
+        const scanResults = document.getElementById('scan-results');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const resultPlateNumber = document.getElementById('result-plate-number');
+        const resultOwner = document.getElementById('result-owner');
+        const resultTimeIn = document.getElementById('result-time-in');
+        const resultTimeOut = document.getElementById('result-time-out');
+        const resultDuration = document.getElementById('result-duration');
+        const vehicleStatus = document.getElementById('vehicle-status');
+        const exitStatusAlert = document.getElementById('exit-status-alert');
+        const scanAgainBtn = document.getElementById('scan-again-btn');
+
+        let isScanning = false;
+        let isProcessing = false;
+
+        async function autoStartCamera() {
+            if (isScanning) return;
+            try {
+                isScanning = true;
+                const constraints = { video: { facingMode: 'environment' } };
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                videoElement.srcObject = stream;
+                
+                await codeReader.decodeFromStream(stream, videoElement, (result, err) => {
+                    if (result && !isProcessing) {
+                        isProcessing = true;
+                        videoElement.pause();
+                        processQRCode(result.text);
+                    }
+                });
+
+                scannerPlaceholder.style.display = 'none';
+                videoElement.style.display = 'block';
+            } catch (error) {
+                console.error('Gagal mengakses kamera:', error);
+                scannerPlaceholder.innerHTML = `
+                  <i class="fa fa-video-slash fa-3x" style="color: var(--unair-yellow);"></i>
+                  <p class="mt-3" style="color: white;">Kamera Error</p>
+                  <small>Izin kamera diperlukan untuk scanning QR code</small>
+                `;
+            }
+        }
+
+        async function processQRCode(qrToken) {
+            loadingIndicator.style.display = 'block';
+            infoPlaceholder.style.display = 'none';
+            scanResults.style.display = 'none';
+
+            try {
+                const response = await fetch(`/api/vehicle/info?qr_token=${encodeURIComponent(qrToken)}`);
+                const result = await response.json();
+                if (!result.success) throw new Error(result.error || 'QR code tidak valid.');
+                
+                if (result.vehicle.status_keluar === 0) {
+                    await initiateVehicleExit(result.vehicle);
+                } else {
+                    displayVehicleInfo(result.vehicle);
+                    showStatusAlert('warning', 'Kendaraan ini sudah keluar dari parkir sebelumnya.');
+                    setTimeout(resetForNextScan, 5000); 
+                }
+            } catch (error) {
+                displayVehicleInfo({});
+                showStatusAlert('danger', `Error: ${error.message}`);
+                setTimeout(resetForNextScan, 5000);
+            } finally {
+                loadingIndicator.style.display = 'none';
+            }
+        }
+
+        async function initiateVehicleExit(vehicleData) {
+            displayVehicleInfo(vehicleData);
+            showStatusAlert('info', `Memproses keluar untuk plat <strong>${vehicleData.plat_nomor}</strong>...`);
+
+            try {
+                const response = await fetch('/api/vehicle/exit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        qr_token: vehicleData.qr_token,
+                        plate_number: vehicleData.plat_nomor 
+                    })
+                });
+                const result = await response.json();
+                if (!result.success) throw new Error(result.error || 'Gagal memproses keluar.');
+
+                displayVehicleInfo(result.data);
+                showStatusAlert('success', `Kendaraan <strong>${result.data.plat_nomor}</strong> berhasil keluar. Membuka palang...`);
+                setTimeout(() => {
+                    showStatusAlert('success', `<strong>PALANG PARKIR TERBUKA!</strong> Silakan jalan.`);
+                    setTimeout(resetForNextScan, 4000);
+                }, 1500);
+
+            } catch (error) {
+                showStatusAlert('danger', `Error: ${error.message}`);
+                setTimeout(resetForNextScan, 5000);
+            }
+        }
+
+        function displayVehicleInfo(vehicle) {
+            resultPlateNumber.textContent = vehicle.plat_nomor || '---';
+            resultOwner.textContent = vehicle.pemilik || 'Tidak Terdaftar';
+            resultTimeIn.textContent = vehicle.waktu_masuk || '--:--';
+            resultTimeOut.textContent = vehicle.waktu_keluar || '...';
+            resultDuration.textContent = vehicle.durasi_parkir || '...';
+            
+            if (vehicle.waktu_keluar) {
+                vehicleStatus.textContent = 'SUDAH KELUAR';
+                vehicleStatus.className = 'badge bg-secondary';
+            } else {
+                vehicleStatus.textContent = 'AKTIF';
+                vehicleStatus.className = 'badge bg-success';
+            }
+            scanResults.style.display = 'block';
+        }
+
+        function showStatusAlert(type, message) {
+            const classMap = { 
+                'info': 'alert-info', 
+                'success': 'alert-success', 
+                'warning': 'alert-warning', 
+                'danger': 'alert-danger' 
+            };
+            exitStatusAlert.className = `alert ${classMap[type] || 'alert-danger'}`;
+            exitStatusAlert.innerHTML = `<i class="fa fa-info-circle me-2"></i> ${message}`;
+        }
+
+        function resetForNextScan() {
+            scanResults.style.display = 'none';
+            infoPlaceholder.style.display = 'block';
+            isProcessing = false;
+            if (isScanning && videoElement.paused) {
+                videoElement.play().catch(e => console.error("Gagal melanjutkan video:", e));
+            }
+        }
+        
+        scanAgainBtn.addEventListener('click', resetForNextScan);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', autoStartCamera);
+        window.addEventListener('beforeunload', () => { if (isScanning) codeReader.reset(); });
+    })();
+  </script>
+</body>
+</html>

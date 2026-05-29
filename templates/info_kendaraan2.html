@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Info Detail Kendaraan - Plate Detection System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        body {
+            background: #f7f9fa; /* Matched dashboard body background */
+            min-height: 100vh;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Matched dashboard font */
+            color: #222; /* Matched dashboard text color */
+            padding: 40px 24px;
+            font-size: 15px;
+        }
+
+        .main-navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #191919; /* Matched dashboard navbar background */
+            border-radius: 22px;
+            padding: 18px 32px;
+            margin-bottom: 36px;
+            box-shadow: 0 2px 12px rgba(60,60,60,0.10);
+            border: 1px solid #ececec;
+            gap: 16px;
+        }
+        .main-navbar .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+        .main-navbar .nav-menu {
+            display: flex;
+            gap: 18px;
+        }
+        .main-navbar .nav-menu a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 999px;
+            transition: background 0.18s cubic-bezier(.4,0,.2,1), color 0.18s cubic-bezier(.4,0,.2,1), box-shadow 0.18s cubic-bezier(.4,0,.2,1);
+        }
+        .main-navbar .nav-menu a:hover,
+        .main-navbar .nav-menu a.active {
+            background: #434f59; /* Matched dashboard hover/active color */
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(60,60,60,0.08);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #222; /* Adjusted to match dashboard general text color */
+            font-size: 2.75rem;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+
+        .header .subtitle {
+            color: #595958; /* Kept similar to original, as it's a sub-text */
+            font-size: 1.2rem;
+            font-weight: 400;
+        }
+
+        .search-card,
+        .vehicle-detail-card {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 32px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+            border: 1px solid #ececec; /* Matched dashboard card border color */
+        }
+        .vehicle-detail-card {
+            display: none;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 20px;
+            align-items: end;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #222; /* Adjusted to match dashboard general text color */
+            font-size: 16px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #BFBFBD; /* Kept similar, a light subtle border */
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #ffffff;
+            color: #222; /* Adjusted to match dashboard general text color */
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #434f59; /* Matched dashboard primary accent color */
+            box-shadow: 0 0 0 3px rgba(67, 79, 89, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #8C8C8B;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #191919; /* Matched dashboard dark background */
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #434f59; /* Matched dashboard navbar hover color */
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(64, 64, 62, 0.2);
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f7f9fa; /* Matched dashboard background for subtle border */
+        }
+
+        .plate-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #222; /* Adjusted to match dashboard general text color */
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #16222c, #434f59); /* Adapted dashboard header colors */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status-current {
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .status-masuk {
+            background: #eafaf1; /* Matched dashboard status-in background */
+            color: #388e3c; /* Matched dashboard status-in color */
+        }
+
+        .status-keluar {
+            background: #fff0f0; /* Matched dashboard status-out background */
+            color: #c0392b; /* Matched dashboard status-out color */
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff, #f9f9f9);
+            padding: 24px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+            border: 1px solid #ececec; /* Matched dashboard card border color */
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #222; /* Adjusted to match dashboard general text color */
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            color: #595958; /* Kept similar */
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .detail-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f7f9fa; /* Matched dashboard background for subtle border */
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: none;
+            color: #888; /* Matched dashboard label color */
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: #222; /* Matched dashboard general text color */
+            border-bottom-color: #191919; /* Matched dashboard dark background */
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            font-size: 15px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #ececec; /* Matched dashboard table border */
+        }
+
+        .history-table th {
+            background: #191919; /* Matched dashboard table header background */
+            font-weight: 600;
+            color: #fff; /* Matched dashboard table header text color */
+        }
+
+        .history-table td {
+            color: #222; /* Adjusted to match dashboard general text color */
+        }
+
+        .history-table tr:hover {
+            background: #f2f4f7; /* Matched dashboard table hover background */
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #16222c; /* Matched dashboard header background color */
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #222; /* Adjusted to match dashboard general text color */
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            color: #595958; /* Kept similar */
+            font-weight: 500;
+        }
+
+        .error-message {
+            background: #fff0f0; /* Matched dashboard status-out background */
+            color: #c0392b; /* Matched dashboard status-out color */
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid #dc2626; /* Matched dashboard danger color */
+            margin-bottom: 24px;
+            font-size: 15px;
+        }
+
+        .info-message {
+            background: #e5e7eb; /* Kept similar, good contrast */
+            color: #40403E; /* Kept similar */
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid #595958; /* Kept similar */
+            margin-bottom: 24px;
+            font-size: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #595958;
+        }
+
+        .spinner {
+            border: 4px solid #BFBFBD;
+            border-top: 4px solid #191919; /* Matched dashboard spinner top border */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Removed original navigation styling */
+
+        .duration-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e5e7eb;
+            color: #40403E;
+        }
+
+        .duration-long {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .duration-short {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .search-form {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .plate-display {
+                font-size: 1.8rem;
+            }
+
+            .detail-header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            .detail-tabs {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .tab-btn {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .main-navbar {
+                flex-direction: column;
+                gap: 12px;
+                padding: 14px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="main-navbar">
+        <div class="logo">
+          <img src="{{ url_for('static', filename='assets/images/Easypark.png') }}" alt="EasyPark Logo" style="height: 50px;">
+        </div>
+        <div class="nav-menu">
+            <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+            <a href="{{ url_for('masuk') }}" class="{% if request.endpoint == 'masuk' %}active{% endif %}">Scan Vehicle</a>
+            <a href="{{ url_for('info_kendaraan') }}" class="{% if request.endpoint == 'info_kendaraan' %}active{% endif %}">Vehicle Information</a>
+            <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Info Detail Kendaraan</h1>
+            <p class="subtitle">Informasi Lengkap dan Riwayat Kendaraan Parkir</p>
+        </div>
+
+        <div class="search-card">
+            <h3 style="margin-bottom: 24px;">🔍 Cari Informasi Kendaraan</h3>
+            <form class="search-form" id="searchForm">
+                <div class="form-group">
+                    <label for="plateNumber">📋 Plat Nomor Kendaraan</label>
+                    <input type="text" id="plateNumber" class="form-control" placeholder="Contoh: B 1234 ABC" autocomplete="off">
+                </div>
+                <button type="submit" class="btn btn-primary">🔍 CARI INFO</button>
+            </form>
+        </div>
+
+        <div class="vehicle-detail-card" id="vehicleDetailCard">
+            <div class="detail-header">
+                <div class="plate-display" id="plateDisplay">-</div>
+                <div class="status-current" id="currentStatus">Status Tidak Diketahui</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalVisits">-</div>
+                    <div class="stat-label">Total Kunjungan</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalExits">-</div>
+                    <div class="stat-label">Total Keluar</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgDuration">-</div>
+                    <div class="stat-label">Rata-rata Parkir</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="longestStay">-</div>
+                    <div class="stat-label">Parkir Terlama</div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">🕐 Pertama Kali Masuk</div>
+                    <div class="info-value" id="firstEntry">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">🕐 Kunjungan Terakhir</div>
+                    <div class="info-value" id="lastEntry">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">📅 Hari Ini</div>
+                    <div class="info-value" id="todayVisits">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">📊 Status Saat Ini</div>
+                    <div class="info-value" id="currentStatusDetail">-</div>
+                </div>
+            </div>
+
+            <div class="detail-tabs">
+                <button class="tab-btn active" onclick="showTab('history')">📋 Riwayat Parkir</button>
+                <button class="tab-btn" onclick="showTab('statistics')">📊 Statistik Detail</button>
+                <button class="tab-btn" onclick="showTab('patterns')">🔄 Pola Kunjungan</button>
+            </div>
+
+            <div id="historyTab" class="tab-content active">
+                <table class="history-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal & Waktu Masuk</th>
+                            <th>Tanggal & Waktu Keluar</th>
+                            <th>Durasi Parkir</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        </tbody>
+                </table>
+            </div>
+
+            <div id="statisticsTab" class="tab-content">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">📈 Total Waktu Parkir</div>
+                        <div class="info-value" id="totalParkingTime">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">⏱️ Parkir Tersingkat</div>
+                        <div class="info-value" id="shortestStay">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">🔢 Kunjungan Bulan Ini</div>
+                        <div class="info-value" id="thisMonthVisits">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">💯 Tingkat Penyelesaian</div>
+                        <div class="info-value" id="completionRate">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="patternsTab" class="tab-content">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">🕐 Jam Favorit Masuk</div>
+                        <div class="info-value" id="favoriteEntryHour">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📅 Hari Favorit</div>
+                        <div class="info-value" id="favoriteDay">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📊 Pola Kunjungan</div>
+                        <div class="info-value" id="visitPattern">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">🔁 Frekuensi Rata-rata</div>
+                        <div class="info-value" id="avgFrequency">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="messageContainer"></div>
+
+        </div>
+
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            setupSearchForm();
+        });
+
+        // Setup search form
+        function setupSearchForm() {
+            const form = document.getElementById('searchForm');
+            const plateInput = document.getElementById('plateNumber');
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const plateNumber = plateInput.value.trim();
+
+                if (plateNumber) {
+                    searchVehicleInfo(plateNumber);
+                } else {
+                    showMessage('Silakan masukkan plat nomor kendaraan', 'error');
+                }
+            });
+
+            // Auto search on input (minimum 3 characters)
+            plateInput.addEventListener('input', function() {
+                const value = this.value.trim();
+                if (value.length >= 5) {
+                    searchVehicleInfo(value);
+                }
+            });
+        }
+
+        // Search vehicle information
+        async function searchVehicleInfo(plateNumber) {
+            showLoading();
+
+            try {
+                const response = await fetch(`/api/vehicle_info/${encodeURIComponent(plateNumber)}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                if (!data.found) {
+                    showMessage(`Kendaraan dengan plat nomor "${plateNumber}" tidak ditemukan dalam database.`, 'info');
+                    document.getElementById('vehicleDetailCard').style.display = 'none';
+                    return;
+                }
+
+                displayVehicleInfo(data);
+
+            } catch (error) {
+                console.error('Search error:', error);
+                showMessage('Terjadi kesalahan saat mencari informasi kendaraan: ' + error.message, 'error');
+                document.getElementById('vehicleDetailCard').style.display = 'none';
+            }
+        }
+
+        // Display vehicle information
+        function displayVehicleInfo(data) {
+            const card = document.getElementById('vehicleDetailCard');
+            card.style.display = 'block';
+
+            // Update header
+            document.getElementById('plateDisplay').textContent = data.plat_nomor;
+
+            const statusElement = document.getElementById('currentStatus');
+            const currentStatusDetail = document.getElementById('currentStatusDetail');
+
+            if (data.current_status === 'masuk') {
+                statusElement.textContent = 'SEDANG PARKIR';
+                statusElement.className = 'status-current status-masuk';
+                currentStatusDetail.textContent = `Masuk sejak ${formatDateTime(data.current_entry_time)}`;
+            } else {
+                statusElement.textContent = 'TIDAK DI PARKIRAN';
+                statusElement.className = 'status-current status-keluar';
+                currentStatusDetail.textContent = 'Kendaraan sedang tidak berada di parkiran';
+            }
+
+            // Update statistics
+            document.getElementById('totalVisits').textContent = data.total_visits;
+            document.getElementById('totalExits').textContent = data.total_exits;
+            document.getElementById('avgDuration').textContent = formatDuration(data.avg_duration_minutes);
+            document.getElementById('longestStay').textContent = formatDuration(data.longest_stay_minutes);
+
+            // Update detail information
+            document.getElementById('firstEntry').textContent = formatDateTime(data.first_entry);
+            document.getElementById('lastEntry').textContent = formatDateTime(data.last_entry);
+            document.getElementById('todayVisits').textContent = `${data.today_visits} kunjungan`;
+
+            // Update additional statistics
+            document.getElementById('totalParkingTime').textContent = formatDuration(data.total_parking_minutes);
+            document.getElementById('shortestStay').textContent = formatDuration(data.shortest_stay_minutes);
+            document.getElementById('thisMonthVisits').textContent = `${data.this_month_visits} kunjungan`;
+            document.getElementById('completionRate').textContent = `${data.completion_rate}%`;
+
+            // Update patterns
+            document.getElementById('favoriteEntryHour').textContent = `${data.favorite_entry_hour}:00 - ${data.favorite_entry_hour + 1}:00`;
+            document.getElementById('favoriteDay').textContent = data.favorite_day;
+            document.getElementById('visitPattern').textContent = data.visit_pattern;
+            document.getElementById('avgFrequency').textContent = `${data.avg_frequency} hari sekali`;
+
+            // Update history table
+            updateHistoryTable(data.history);
+
+            // Clear any previous messages
+            document.getElementById('messageContainer').innerHTML = '';
+        }
+
+        // Update history table
+        function updateHistoryTable(history) {
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+
+            if (!history || history.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #8C8C8B;">Tidak ada riwayat parkir</td></tr>';
+                return;
+            }
+
+            history.forEach((record, index) => {
+                const row = tbody.insertRow();
+
+                const duration = calculateDuration(record.waktu_masuk, record.waktu_keluar);
+                const durationClass = getDurationClass(record.waktu_masuk, record.waktu_keluar);
+                const statusClass = record.status === 'masuk' ? 'status-masuk' : 'status-keluar';
+
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${formatDateTime(record.waktu_masuk)}</td>
+                    <td>${record.waktu_keluar ? formatDateTime(record.waktu_keluar) : '<em>Masih parkir</em>'}</td>
+                    <td><span class="duration-badge ${durationClass}">${duration}</span></td>
+                    <td><span class="status-current ${statusClass}">${record.status.toUpperCase()}</span></td>
+                `;
+            });
+        }
+
+        // Calculate duration between entry and exit
+        function calculateDuration(entry, exit) {
+            if (!exit) return 'Masih parkir';
+
+            const entryTime = new Date(entry);
+            const exitTime = new Date(exit);
+            const diffMs = exitTime - entryTime;
+
+            const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+            if (days > 0) {
+                return `${days} hari ${hours} jam`;
+            } else if (hours > 0) {
+                return `${hours} jam ${minutes} menit`;
+            } else {
+                return `${minutes} menit`;
+            }
+        }
+
+        // Get duration class for styling
+        function getDurationClass(entry, exit) {
+            if (!exit) return '';
+
+            const entryTime = new Date(entry);
+            const exitTime = new Date(exit);
+            const diffMs = exitTime - entryTime;
+            const hours = diffMs / (1000 * 60 * 60);
+
+            if (hours > 12) return 'duration-long';
+            if (hours < 1) return 'duration-short';
+            return '';
+        }
+
+        // Format duration from minutes
+        function formatDuration(minutes) {
+            if (!minutes || minutes === 0) return '-';
+
+            const days = Math.floor(minutes / (24 * 60));
+            const hours = Math.floor((minutes % (24 * 60)) / 60);
+            const mins = Math.floor(minutes % 60);
+
+            if (days > 0) {
+                return `${days} hari ${hours} jam`;
+            } else if (hours > 0) {
+                return `${hours} jam ${mins} menit`;
+            } else {
+                return `${mins} menit`;
+            }
+        }
+
+        // Format datetime for display
+        function formatDateTime(dateStr) {
+            if (!dateStr) return '-';
+
+            const date = new Date(dateStr);
+            return date.toLocaleString('id-ID', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // Show tab content
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Show loading indicator
+        function showLoading() {
+            document.getElementById('messageContainer').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Mencari informasi kendaraan...</p>
+                </div>
+            `;
+        }
+
+        // Show message
+        function showMessage(message, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            const className = type === 'error' ? 'error-message' : 'info-message';
+
+            container.innerHTML = `
+                <div class="${className}">
+                    ${message}
+                </div>
+            `;
+
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

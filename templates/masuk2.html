@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entry & Exit Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+    <style>
+        :root {
+            --primary: #16222c;
+            --secondary: #f7f9fa;
+            --accent: #ececec;
+            --gray: #bdbdbd;
+            --soft: #434f59;
+            --success: #4caf50;
+            --danger: #e74c3c;
+            --warning: #fbc02d;
+            --radius: 22px;
+            --transition: 0.18s cubic-bezier(.4,0,.2,1);
+            --dark-bg: #191919;
+            --dark-bg2: #23272c;
+        }
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--secondary) 60%, var(--dark-bg) 100%);
+            color: var(--primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .main-navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--dark-bg);
+            border-radius: var(--radius);
+            padding: 18px 32px;
+            margin-bottom: 36px;
+            box-shadow: 0 2px 12px rgba(60,60,60,0.10);
+            border: 1px solid var(--accent);
+            gap: 16px;
+        }
+        .main-navbar .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+        .main-navbar .nav-menu {
+            display: flex;
+            gap: 18px;
+        }
+        .main-navbar .nav-menu a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 999px;
+            transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+        }
+        .main-navbar .nav-menu a:hover,
+        .main-navbar .nav-menu a.active {
+            background: var(--soft);
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(60,60,60,0.08);
+        }
+        .container-fluid {
+            width: 100vw;
+            max-width: 100vw;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 22px;
+            margin-bottom: 30px;
+            padding: 0 0 0 0;
+        }
+        .card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 28px 22px;
+            box-shadow: 0 2px 12px rgba(60,60,60,0.06);
+            border: 1px solid var(--accent);
+            transition: box-shadow var(--transition), border var(--transition);
+            margin-bottom: 24px;
+        }
+        .card:hover {
+            box-shadow: 0 4px 18px rgba(60,60,60,0.10);
+            border-color: var(--gray);
+        }
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 18px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .camera-container {
+            position: relative;
+            background: var(--soft);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 18px;
+            border: 1px solid var(--accent);
+        }
+        #video-feed {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            display: block;
+            background: var(--soft);
+            border-radius: 12px;
+            transition: filter var(--transition);
+        }
+        .camera-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 2px dashed var(--gray);
+            width: 240px;
+            height: 80px;
+            border-radius: 10px;
+            pointer-events: none;
+            background: rgba(255,255,255,0.08);
+        }
+        .camera-overlay::before {
+            content: 'License Plate Detection Area';
+            position: absolute;
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: #555;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .controls-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-selector {
+            display: flex;
+            background: var(--soft);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 18px;
+            border: 1px solid var(--accent);
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background var(--transition), color var(--transition);
+            color: #888;
+        }
+        .mode-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .mode-btn:hover:not(.active) {
+            background: var(--accent);
+            color: var(--primary);
+        }
+        .control-group {
+            margin-bottom: 16px;
+        }
+        .control-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        .control-group input {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid var(--accent);
+            border-radius: 7px;
+            font-size: 1rem;
+            transition: border var(--transition), background var(--transition);
+            background: var(--secondary);
+            color: var(--primary);
+        }
+        .control-group input:focus {
+            outline: none;
+            border-color: var(--gray);
+            background: #fff;
+        }
+        .control-group input::placeholder {
+            color: var(--gray);
+        }
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 999px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+            text-transform: none;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: none;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: #434f59;
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover {
+            background: #388e3c;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-secondary {
+            background: var(--accent);
+            color: var(--primary);
+        }
+        .btn-secondary:hover {
+            background: var(--soft);
+        }
+        .result-display {
+            background: var(--secondary);
+            border: 1.5px solid var(--accent);
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 16px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            color: #888;
+            text-align: center;
+            transition: background var(--transition), border var(--transition), color var(--transition);
+        }
+        .result-success {
+            background: #eafaf1;
+            border-color: var(--success);
+            color: #388e3c;
+        }
+        .result-error {
+            background: #fff0f0;
+            border-color: var(--danger);
+            color: #c0392b;
+        }
+        .result-warning {
+            background: #fffbe6;
+            border-color: var(--warning);
+            color: #b8860b;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 16px;
+        }
+        .spinner {
+            border: 4px solid var(--accent);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .file-upload-area {
+            border: 1.5px dashed var(--gray);
+            border-radius: 10px;
+            padding: 22px;
+            text-align: center;
+            background: var(--secondary);
+            cursor: pointer;
+            transition: border var(--transition), background var(--transition);
+            margin-bottom: 10px;
+            color: #888;
+        }
+        .file-upload-area:hover {
+            border-color: var(--primary);
+            background: var(--soft);
+        }
+        .file-upload-area.dragover {
+            border-color: var(--success);
+            background: #eafaf1;
+        }
+        .file-upload-area p {
+            color: #888;
+            margin-bottom: 3px;
+        }
+        #file-input {
+            display: none;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+        }
+        .status-card {
+            padding: 18px 10px;
+            border-radius: 12px;
+            text-align: center;
+            background: var(--secondary);
+            border-left: 4px solid var(--primary);
+            transition: box-shadow var(--transition), border var(--transition);
+            box-shadow: 0 1px 4px rgba(180,180,180,0.04);
+        }
+        .status-card:hover {
+            box-shadow: 0 2px 8px rgba(180,180,180,0.08);
+            border-left: 4px solid var(--success);
+        }
+        .status-card h3 {
+            color: #888;
+            margin-bottom: 7px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .status-card p {
+            color: var(--primary);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .status-section .controls-row {
+            margin-top: 14px;
+            justify-content: center;
+        }
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .card {
+                padding: 18px 8px;
+            }
+        }
+        @media (max-width: 768px) {
+            .main-navbar .nav-menu a.active {
+                background: #fff;
+                color: #222;
+                box-shadow: 0 2px 8px rgba(60,60,60,0.10);
+                font-weight: 700;
+            }
+            .main-content {
+                gap: 12px;
+            }
+            .card {
+                padding: 12px 4px;
+            }
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+            .controls-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="main-navbar">
+        <div class="logo">
+          <img src="{{ url_for('static', filename='assets/images/Easypark.png') }}" alt="EasyPark Logo" style="height: 50px;">
+        </div>
+        <div class="nav-menu">
+            <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+            <a href="{{ url_for('masuk') }}" class="{% if request.endpoint == 'masuk' %}active{% endif %}">Scan Vehicle</a>
+            <a href="{{ url_for('info_kendaraan') }}" class="{% if request.endpoint == 'info_kendaraan' %}active{% endif %}">Vehicle Information</a>
+            <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+        </div>
+    </nav>
+    <div class="container-fluid">
+        <div class="main-content">
+            <!-- Camera Section -->
+            <div class="card camera-section">
+                <h2>📷 Live Camera Feed</h2>
+                <div class="camera-container">
+                    <img id="video-feed" src="/video_feed" alt="Live Camera Feed">
+                    <div class="camera-overlay"></div>
+                </div>
+                <div class="controls-row">
+                    <button class="btn btn-primary" onclick="captureAndDetect()">
+                        📸 Capture & Detect Photo
+                    </button>
+                    <button class="btn btn-secondary" onclick="refreshCamera()">
+                        🔄 Refresh Camera
+                    </button>
+                </div>
+            </div>
+            <!-- Control Section -->
+            <div class="card controls-section">
+                <h2>⚙️ Control Panel</h2>
+                <!-- Mode Selector -->
+                <div class="mode-selector">
+                    <button class="mode-btn active" id="entry-mode" onclick="setMode('entry')">
+                        🟢 ENTRY
+                    </button>
+                    <button class="mode-btn" id="exit-mode" onclick="setMode('exit')">
+                        🔴 EXIT
+                    </button>
+                </div>
+                <!-- Manual Input -->
+                <div class="control-group">
+                    <label for="manual-plate">Manual Plate Number Input:</label>
+                    <input type="text" id="manual-plate" placeholder="Example: B 1234 XYZ" style="text-transform: uppercase;">
+                </div>
+                <div class="controls-row">
+                    <button class="btn btn-success" onclick="processManual()">
+                        ✅ Process Manually
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearInput()">
+                        🗑️ Clear
+                    </button>
+                </div>
+                <!-- Image Upload -->
+                <div class="file-upload-area" onclick="document.getElementById('file-input').click()">
+                    <p>📁 Click to Upload Image</p>
+                    <p>or drag and drop image here</p>
+                </div>
+                <input type="file" id="file-input" accept="image/*" onchange="handleFileUpload(event)">
+                <!-- Loading Indicator -->
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Processing detection...</p>
+                </div>
+                <!-- Result Display -->
+                <div class="result-display" id="result">
+                    Ready to detect vehicle license plate
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Section -->
+<div class="status-section" style="display: none;" id="statusSection">
+    <h2 style="margin-bottom: 20px; color: #2c3e50;">📊 Status Parkiran</h2>
+    <div class="status-grid">
+        <div class="status-card">
+            <h3>Kendaraan Aktif</h3>
+            <p id="active-count">-</p>
+        </div>
+        <div class="status-card">
+            <h3>Total Masuk Hari Ini</h3>
+            <p id="entry-today">-</p>
+        </div>
+        <div class="status-card">
+            <h3>Status Sistem</h3>
+            <p id="system-status">🟢 Online</p>
+        </div>
+    </div>
+    
+    <div>
+        <button class="btn btn-primary" onclick="refreshStatus()">
+            🔄 Refresh Status
+        </button>
+        <button class="btn btn-secondary" onclick="window.location.href='/events'">
+            📊 Lihat Dashboard
+        </button>
+    </div>
+</div>
+    <script>
+        let currentMode = 'entry';
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('entry-mode').classList.remove('active');
+            document.getElementById('exit-mode').classList.remove('active');
+            document.getElementById(mode + '-mode').classList.add('active');
+            const resultDiv = document.getElementById('result');
+            if (mode === 'entry') {
+                resultDiv.textContent = 'Mode: Vehicle Entry';
+                resultDiv.className = 'result-display result-success';
+            } else {
+                resultDiv.textContent = 'Mode: Vehicle Exit';
+                resultDiv.className = 'result-display result-warning';
+            }
+        }
+        async function captureAndDetect() {
+            showLoading(true);
+            try {
+                const response = await fetch('/capture_frame');
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+                await detectPlate(data.image);
+            } catch (error) {
+                showResult(`❌ Error: ${error.message}`, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+        async function detectPlate(imageData) {
+            try {
+                const response = await fetch('/detect_unified', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({image: imageData, action: currentMode})
+                });
+                const result = await response.json();
+                if (result.error) throw new Error(result.error);
+                let resultClass = 'success';
+                let icon = '✅';
+                if (!result.saved_to_database) {
+                    resultClass = 'warning';
+                    icon = '⚠️';
+                }
+                const message = `${icon} ${result.message || result.plate}\nConfidence: ${(result.confidence * 100).toFixed(1)}%`;
+                showResult(message, resultClass);
+                refreshStatus();
+            } catch (error) {
+                showResult(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        async function processManual() {
+            const plateInput = document.getElementById('manual-plate');
+            const plateNumber = plateInput.value.trim().toUpperCase();
+            if (!plateNumber) {
+                showResult('❌ Please enter the license plate number first!', 'error');
+                return;
+            }
+            showLoading(true);
+            try {
+                const endpoint = currentMode === 'entry' ? '/api/vehicle/manual_entry' : '/api/vehicle/manual_exit';
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({plat_nomor: plateNumber})
+                });
+                const result = await response.json();
+                if (result.error) throw new Error(result.error);
+                showResult(`✅ ${result.message}`, 'success');
+                plateInput.value = '';
+                refreshStatus();
+            } catch (error) {
+                showResult(`❌ Error: ${error.message}`, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                showLoading(true);
+                detectPlate(imageData);
+            };
+            reader.readAsDataURL(file);
+        }
+        const uploadArea = document.querySelector('.file-upload-area');
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    showLoading(true);
+                    detectPlate(e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        async function refreshStatus() {
+            try {
+                const response = await fetch('/api/vehicles/active');
+                const data = await response.json();
+                if (!data.error) {
+                    document.getElementById('active-count').textContent = data.count || 0;
+                }
+                // Update system status
+                const statusResponse = await fetch('/model_status');
+                const statusData = await statusResponse.json();
+                if (statusData.all_loaded && statusData.database_connected) {
+                    document.getElementById('system-status').innerHTML = '🟢 Online';
+                } else {
+                    document.getElementById('system-status').innerHTML = '🟡 Partial';
+                }
+            } catch (error) {
+                console.error('Error refreshing status:', error);
+                document.getElementById('system-status').innerHTML = '🔴 Error';
+            }
+        }
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+        function showResult(message, type = '') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = `result-display ${type ? 'result-' + type : ''}`;
+        }
+        function clearInput() {
+            document.getElementById('manual-plate').value = '';
+            document.getElementById('file-input').value = '';
+            showResult('Input cleared. Ready for new detection.');
+        }
+        function refreshCamera() {
+            const img = document.getElementById('video-feed');
+            img.src = img.src;
+            showResult('Camera feed refreshed');
+        }
+        document.getElementById('manual-plate').addEventListener('input', function(e) {
+            this.value = this.value.toUpperCase();
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshStatus();
+            setInterval(refreshStatus, 30000);
+        });
+        document.getElementById('video-feed').addEventListener('error', function() {
+            this.style.background = '#0f1721 url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><text y=\'50%\' x=\'50%\' text-anchor=\'middle\' dy=\'.3em\' fill=\'white\' font-size=\'16\'>📷 Camera Offline</text></svg>") center/contain no-repeat';
+        });
+    </script>
+</body>
+</html>

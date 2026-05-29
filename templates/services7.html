@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Masuk Parkir - Sistem Parkir GOR UNAIR</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* UNAIR Color Scheme - Enhanced */
+        :root {
+            --unair-blue: #0056b3;
+            --unair-dark-blue: #003366;
+            --unair-yellow: #FFD700;
+            --unair-light-yellow: #FFF9C4;
+            --unair-white: #FFFFFF;
+            --unair-light-gray: #f8f9fa;
+            --unair-blue-gradient: linear-gradient(135deg, var(--unair-blue) 0%, var(--unair-dark-blue) 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--unair-light-gray);
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        /* Header Styles - Enhanced */
+        .unair-header {
+            background: var(--unair-blue-gradient);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-bottom: 3px solid var(--unair-yellow);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-container img {
+            height: 50px;
+            margin-right: 15px;
+        }
+
+        .logo-text h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-text p {
+            margin: 0;
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation - Enhanced */
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            margin-left: 1.5rem;
+            position: relative;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-link:hover {
+            color: var(--unair-yellow);
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            color: var(--unair-yellow);
+            font-weight: 600;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--unair-yellow);
+            border-radius: 3px;
+        }
+
+        /* Main Content - Enhanced */
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title h3 {
+            color: var(--unair-yellow);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-title h1 {
+            color: var(--unair-dark-blue);
+            font-weight: 700;
+            margin-top: 0;
+            font-size: 2.2rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: var(--unair-yellow);
+            border-radius: 3px;
+        }
+
+        /* Service Grid - Enhanced */
+        .service-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .service-info {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid var(--unair-yellow);
+        }
+
+        .service-features {
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background-color: var(--unair-light-gray);
+            border-left: 4px solid var(--unair-yellow);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            color: var(--unair-blue);
+            margin-right: 1rem;
+            width: 40px;
+            text-align: center;
+        }
+
+        .feature-text h4 {
+            margin: 0;
+            color: var(--unair-dark-blue);
+        }
+
+        .feature-text p {
+            margin: 0.3rem 0 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Manual Input Section - New */
+        .manual-input-section {
+            margin-top: 2rem;
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid var(--unair-blue);
+        }
+
+        .manual-input-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .manual-input-title i {
+            font-size: 1.5rem;
+            color: var(--unair-blue);
+            margin-right: 1rem;
+        }
+
+        .manual-input-title h3 {
+            margin: 0;
+            color: var(--unair-dark-blue);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--unair-blue);
+            box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.2);
+        }
+
+        .input-field.invalid {
+            border-color: #dc3545;
+        }
+
+        .input-hint {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        /* Camera Area - Enhanced */
+        .camera-area {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-top: 4px solid var(--unair-blue);
+        }
+
+        .camera-container {
+            width: 100%;
+            min-height: 300px;
+            background-color: #333;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            border: 4px solid var(--unair-yellow);
+        }
+
+        .camera-placeholder {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .camera-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--unair-yellow);
+        }
+
+        .camera-feed {
+            width: 100%;
+            height: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            display: none;
+        }
+        
+        .detection-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* Buttons - Enhanced */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .btn-primary {
+            background: var(--unair-blue-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--unair-dark-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background-color: var(--unair-yellow);
+            color: var(--unair-dark-blue);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e6c200;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--unair-blue);
+            color: var(--unair-blue);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(0, 86, 179, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .d-none { display: none !important; }
+
+        /* Results Section - Enhanced */
+        .results-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--unair-blue);
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .results-title {
+            display: flex;
+            align-items: center;
+        }
+
+        .results-title i {
+            font-size: 1.5rem;
+            color: var(--unair-blue);
+            margin-right: 1rem;
+        }
+
+        .results-title h3 {
+            margin: 0;
+            color: var(--unair-dark-blue);
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .result-item {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background-color: var(--unair-light-gray);
+            border-radius: 8px;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--unair-dark-blue);
+        }
+        
+        .status-message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        /* Loading Indicator - Enhanced */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            z-index: 10;
+            border-radius: 8px;
+        }
+
+        .spinner {
+            width: 3rem;
+            height: 3rem;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--unair-yellow);
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast-message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--unair-dark-blue);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-message.success {
+            background-color: #28a745;
+            border-left: 5px solid #218838;
+        }
+
+        .toast-message.error {
+            background-color: #dc3545;
+            border-left: 5px solid #c82333;
+        }
+
+        .toast-message.warning {
+            background-color: #ffc107;
+            color: #212529;
+            border-left: 5px solid #e0a800;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        /* Responsive Design - Enhanced */
+        @media (max-width: 768px) {
+            .service-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .nav-menu {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-item {
+                margin: 0.5rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="unair-header">
+        <div class="header-container">
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='images/logo-unair.png') }}" alt="UNAIR Logo">
+                <div class="logo-text">
+                    <h2>SISTEM PARKIR GOR UNAIR</h2>
+                    <p>Scan Masuk Parkir Kendaraan</p>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/index" class="nav-link">Beranda</a></li>
+                <li class="nav-item"><a href="/services" class="nav-link active">Scan Masuk</a></li>
+                <li class="nav-item"><a href="/courses" class="nav-link">Scan Keluar</a></li>
+                <li class="nav-item"><a href="/team" class="nav-link">Info Kendaraan</a></li>
+                <li class="nav-item"><a href="/events" class="nav-link">Dashboard</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="section-title">
+            <h3>LAYANAN DETEKSI PLAT NOMOR</h3>
+            <h1>Deteksi Plat Nomor Kendaraan</h1>
+        </div>
+
+        <div class="service-grid">
+            <div class="service-info">
+                <p>Sistem ini merupakan bagian dari fasilitas parkir Gelanggang Olahraga Universitas Airlangga. Gunakan teknologi mutakhir kami untuk mendeteksi plat nomor kendaraan secara otomatis atau masukkan secara manual.</p>
+                
+                <div class="service-features">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-camera"></i></div>
+                        <div class="feature-text">
+                            <h4>Deteksi Real-time</h4>
+                            <p>Deteksi plat nomor secara langsung melalui kamera</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-keyboard"></i></div>
+                        <div class="feature-text">
+                            <h4>Input Manual</h4>
+                            <p>Masukkan nomor plat secara manual jika deteksi gagal</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button id="start-camera-btn" class="btn btn-primary">
+                        <i class="fas fa-camera me-2"></i>Aktifkan Kamera
+                    </button>
+                    <button id="stop-camera-btn" class="btn btn-danger d-none">
+                        <i class="fas fa-stop-circle me-2"></i>Matikan Kamera
+                    </button>
+                </div>
+            </div>
+
+            <div class="camera-area">
+                <div class="camera-container">
+                    <div class="camera-placeholder">
+                        <i class="fas fa-camera"></i>
+                        <p>Kamera sedang dimuat...</p>
+                    </div>
+                    <video id="camera-feed" class="camera-feed" playsinline></video>
+                    <canvas id="detection-canvas" class="detection-canvas"></canvas>
+                    <div class="loading-overlay">
+                        <div class="spinner"></div>
+                        <p>Mendeteksi plat...</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button id="capture-btn" class="btn btn-primary">
+                        <i class="fas fa-camera-retro me-2"></i>Ambil Gambar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manual Input Section - New -->
+        <div class="manual-input-section">
+            <div class="manual-input-title">
+                <i class="fas fa-keyboard"></i>
+                <h3>Input Nomor Plat Manual</h3>
+            </div>
+            <div class="input-group">
+                <input type="text" id="plate-input" class="input-field" placeholder="Contoh: L 1234 ABC" maxlength="12">
+                <button id="submit-manual-btn" class="btn btn-secondary">
+                    <i class="fas fa-check-circle me-2"></i>Submit
+                </button>
+            </div>
+            <p class="input-hint">Format plat: 1-4 digit angka, 2-3 huruf (contoh: L 1234 ABC atau B 1234 XYZ)</p>
+        </div>
+
+        <div id="results-container" class="results-container">
+            <div class="results-header">
+                <div class="results-title">
+                    <i class="fas fa-car"></i>
+                    <h3>Hasil Deteksi Plat</h3>
+                </div>
+                <span id="detection-status" class="status-badge"></span>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Plat Nomor Terdeteksi</div>
+                <div id="detected-plate" class="result-value"></div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Tingkat Akurasi Deteksi</div>
+                <div id="detection-confidence" class="result-value"></div>
+            </div>
+            <div id="status-message" class="status-message" style="display: none;"></div>
+            
+            <div class="btn-group mt-4">
+                <button id="detect-again-btn" class="btn btn-outline">
+                    <i class="fas fa-redo me-2"></i>Deteksi Ulang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-message"></div>
+
+    <script>
+    // Self-executing anonymous function to avoid polluting global scope
+    (function() {
+        // DOM Elements
+        const startCameraBtn = document.getElementById('start-camera-btn');
+        const stopCameraBtn = document.getElementById('stop-camera-btn');
+        const captureBtn = document.getElementById('capture-btn');
+        const cameraFeed = document.getElementById('camera-feed');
+        const cameraPlaceholder = document.querySelector('.camera-placeholder');
+        const detectionCanvas = document.getElementById('detection-canvas');
+        const loadingOverlay = document.querySelector('.loading-overlay');
+        const resultsContainer = document.getElementById('results-container');
+        const detectedPlate = document.getElementById('detected-plate');
+        const detectionConfidence = document.getElementById('detection-confidence');
+        const detectionStatus = document.getElementById('detection-status');
+        const statusMessage = document.getElementById('status-message');
+        const detectAgainBtn = document.getElementById('detect-again-btn');
+        const plateInput = document.getElementById('plate-input');
+        const submitManualBtn = document.getElementById('submit-manual-btn');
+        const toast = document.getElementById('toast');
+
+        // State variables
+        let cameraStream = null;
+        let isProcessing = false;
+
+        // Regex for Indonesian license plates (standard format)
+        const plateRegex = /^[A-Za-z]{1,2}\s?\d{1,4}\s?[A-Za-z]{1,3}$/;
+
+        // Function to show toast message
+        function showToast(message, type = 'info', duration = 3000) {
+            toast.textContent = message;
+            toast.className = `toast-message ${type}`;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, duration);
+        }
+
+        // Function to validate plate number
+        function validatePlateNumber(plate) {
+            return plateRegex.test(plate.trim());
+        }
+
+        // Format plate number to standard format (L 1234 ABC)
+        function formatPlateNumber(plate) {
+            // Remove all whitespace and make uppercase
+            let cleaned = plate.replace(/\s+/g, '').toUpperCase();
+            
+            // Extract components
+            let letters1 = cleaned.match(/^[A-Z]{1,2}/)[0];
+            let numbers = cleaned.match(/\d+/)[0];
+            let letters2 = cleaned.slice(letters1.length + numbers.length);
+            
+            return `${letters1} ${numbers} ${letters2}`;
+        }
+
+        // Function to start the camera (automatically called on page load)
+        async function startCamera() {
+            if (cameraStream) return;
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+                });
+                cameraFeed.srcObject = cameraStream;
+                await cameraFeed.play();
+                uiUpdateForCameraOn();
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                cameraPlaceholder.innerHTML = `
+                    <i class="fas fa-camera-slash"></i>
+                    <p>Gagal mengakses kamera</p>
+                    <small>${error.message}</small>
+                `;
+                startCameraBtn.style.display = 'flex';
+                showToast('Gagal mengakses kamera. Pastikan izin kamera diberikan.', 'error');
+            }
+        }
+
+        // Function to stop the camera
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            uiUpdateForCameraOff();
+        }
+
+        // Function to capture an image from the video feed
+        function captureImage() {
+            if (isProcessing) return;
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = cameraFeed.videoWidth;
+            canvas.height = cameraFeed.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(cameraFeed, 0, 0, canvas.width, canvas.height);
+            processImage(canvas.toDataURL('image/jpeg'));
+        }
+
+        // Function to handle manual plate submission
+        async function handleManualSubmit() {
+            const plateNumber = plateInput.value.trim();
+            
+            if (!plateNumber) {
+                showToast('Harap masukkan nomor plat kendaraan', 'warning');
+                return;
+            }
+            
+            if (!validatePlateNumber(plateNumber)) {
+                plateInput.classList.add('invalid');
+                showToast('Format nomor plat tidak valid. Contoh: L 1234 ABC atau B 1234 XYZ', 'error');
+                return;
+            }
+            
+            plateInput.classList.remove('invalid');
+            const formattedPlate = formatPlateNumber(plateNumber);
+            
+            // Simulate processing
+            isProcessing = true;
+            loadingOverlay.style.display = 'flex';
+            resultsContainer.style.display = 'none';
+            
+            try {
+                // Send to backend
+                const response = await fetch('/api/vehicle/entry', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plat_nomor: formattedPlate })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Gagal menyimpan data');
+                }
+
+                displayResults({
+                    plate: formattedPlate,
+                    confidence: 1.0,
+                    message: "Nomor plat berhasil disimpan secara manual.",
+                    saved_to_database: true
+                });
+
+                showToast('Data plat nomor berhasil disimpan!', 'success');
+            } catch (error) {
+                console.error('Manual submit error:', error);
+                showToast(`Gagal menyimpan: ${error.message}`, 'error');
+                displayResults({ error: `Gagal menyimpan: ${error.message}` });
+            } finally {
+                isProcessing = false;
+                loadingOverlay.style.display = 'none';
+            }
+        }
+
+        // Central function to process image data (from camera)
+        async function processImage(imageData) {
+            if (isProcessing) return;
+            isProcessing = true;
+            loadingOverlay.style.display = 'flex';
+            resultsContainer.style.display = 'none';
+            clearCanvas();
+
+            try {
+                // Send image data to the backend
+                const response = await fetch('/detect_plate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: imageData })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || `HTTP error! Status: ${response.status}`);
+                }
+
+                displayResults(data);
+
+                if (data.saved_to_database) {
+                    showToast('Plat nomor berhasil disimpan ke database!', 'success');
+                } else if (data.plate && data.confidence > 0.3) {
+                    showToast('Plat terdeteksi tapi tidak disimpan (sudah ada atau confidence rendah)', 'warning');
+                }
+
+            } catch (error) {
+                console.error('Detection error:', error);
+                showToast(`Gagal memproses gambar: ${error.message}`, 'error');
+                displayResults({ error: `Gagal memproses gambar: ${error.message}` });
+            } finally {
+                isProcessing = false;
+                loadingOverlay.style.display = 'none';
+            }
+        }
+        
+        // Function to display results from the backend
+        function displayResults(data) {
+            if (data.error) {
+                detectedPlate.textContent = data.error;
+                detectionConfidence.textContent = 'N/A';
+                detectionStatus.textContent = 'GAGAL';
+                detectionStatus.className = 'status-badge badge-danger';
+                statusMessage.style.display = 'none';
+            } else {
+                detectedPlate.textContent = data.plate || 'Tidak terdeteksi';
+                detectionConfidence.textContent = data.confidence ? `${(data.confidence * 100).toFixed(1)}%` : 'N/A';
+                
+                if (data.plate && data.confidence > 0.3) {
+                    detectionStatus.textContent = 'BERHASIL';
+                    detectionStatus.className = 'status-badge badge-success';
+                } else {
+                    detectionStatus.textContent = 'CONFIDENCE RENDAH';
+                    detectionStatus.className = 'status-badge badge-warning';
+                }
+                
+                // Display message from backend (e.g., about auto-save)
+                if (data.message) {
+                    statusMessage.textContent = data.message;
+                    statusMessage.style.display = 'block';
+                    statusMessage.className = data.saved_to_database ? 'status-message badge-success' : 'status-message badge-warning';
+                } else {
+                    statusMessage.style.display = 'none';
+                }
+
+                // Draw bounding box if available
+                if (data.bbox) {
+                    drawBoundingBox(data.bbox, cameraFeed);
+                }
+            }
+            
+            resultsContainer.style.display = 'block';
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Function to draw the bounding box on the canvas
+        function drawBoundingBox(bbox, sourceElement) {
+            const canvas = detectionCanvas;
+            const ctx = canvas.getContext('2d');
+
+            const sourceWidth = sourceElement.videoWidth;
+            const sourceHeight = sourceElement.videoHeight;
+            
+            // Match canvas size to the source element's display size
+            canvas.width = sourceElement.clientWidth;
+            canvas.height = sourceElement.clientHeight;
+
+            // Calculate scaling factors
+            const scaleX = canvas.width / sourceWidth;
+            const scaleY = canvas.height / sourceHeight;
+            const scale = Math.min(scaleX, scaleY); // Use contain scaling
+
+            const offsetX = (canvas.width - sourceWidth * scale) / 2;
+            const offsetY = (canvas.height - sourceHeight * scale) / 2;
+            
+            // Clear previous drawings
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Scale bounding box coordinates
+            const rectX = bbox[0] * scale + offsetX;
+            const rectY = bbox[1] * scale + offsetY;
+            const rectWidth = (bbox[2] - bbox[0]) * scale;
+            const rectHeight = (bbox[3] - bbox[1]) * scale;
+
+            // Draw rectangle
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.9)'; // --unair-yellow
+            ctx.lineWidth = 4;
+            ctx.strokeRect(rectX, rectY, rectWidth, rectHeight);
+        }
+
+        // Function to clear the canvas
+        function clearCanvas() {
+            const ctx = detectionCanvas.getContext('2d');
+            ctx.clearRect(0, 0, detectionCanvas.width, detectionCanvas.height);
+        }
+
+        // UI update functions
+        function uiUpdateForCameraOn() {
+            cameraPlaceholder.style.display = 'none';
+            cameraFeed.style.display = 'block';
+            startCameraBtn.classList.add('d-none');
+            stopCameraBtn.classList.remove('d-none');
+        }
+
+        function uiUpdateForCameraOff() {
+            cameraPlaceholder.style.display = 'block';
+            cameraFeed.style.display = 'none';
+            startCameraBtn.classList.remove('d-none');
+            stopCameraBtn.classList.add('d-none');
+            clearCanvas();
+        }
+        
+        function resetUI() {
+            stopCamera();
+            resultsContainer.style.display = 'none';
+            clearCanvas();
+            startCamera(); // Restart camera automatically
+        }
+
+        // Event Listeners
+        startCameraBtn.addEventListener('click', startCamera);
+        stopCameraBtn.addEventListener('click', stopCamera);
+        captureBtn.addEventListener('click', captureImage);
+        detectAgainBtn.addEventListener('click', resetUI);
+        submitManualBtn.addEventListener('click', handleManualSubmit);
+        plateInput.addEventListener('input', function() {
+            this.classList.remove('invalid');
+        });
+        
+        // Cleanup on page exit
+        window.addEventListener('beforeunload', stopCamera);
+        
+        // Start camera automatically when page loads
+        document.addEventListener('DOMContentLoaded', startCamera);
+
+    })();
+    </script>
+</body>
+</html>

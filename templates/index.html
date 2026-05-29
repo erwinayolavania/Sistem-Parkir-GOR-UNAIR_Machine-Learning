@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Parkir GOR UNAIR - Deteksi Plat Otomatis</title>
+  
+  <!-- CSS Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  
+  <style>
+    /* ========== GLOBAL VARIABLES ========== */
+    :root {
+      --unair-blue: #0056b3;
+      --unair-dark-blue: #003366;
+      --unair-yellow: #FFD700;
+      --unair-light-yellow: #FFF9C4;
+      --unair-white: #FFFFFF;
+      --unair-gray: #f8f9fa;
+      --text-dark: #333;
+      --text-medium: #555;
+      --text-light: #777;
+    }
+
+    /* ========== BASE STYLES ========== */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+      background-color: var(--unair-gray);
+      color: var(--text-dark);
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 700;
+      color: var(--unair-dark-blue);
+    }
+
+    p {
+      color: var(--text-medium);
+      line-height: 1.6;
+    }
+
+    a {
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .section {
+      padding: 80px 0;
+    }
+
+    .section-title {
+      margin-bottom: 50px;
+      text-align: center;
+    }
+
+    .section-title h6 {
+      color: var(--unair-yellow);
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+    }
+
+    .section-title h2 {
+      position: relative;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+
+    .section-title h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 3px;
+      background-color: var(--unair-yellow);
+    }
+
+    .btn-primary {
+      background-color: var(--unair-blue);
+      border-color: var(--unair-blue);
+      padding: 10px 25px;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background-color: #004494;
+      border-color: #004494;
+    }
+
+    .btn-yellow {
+      background-color: var(--unair-yellow);
+      color: var(--unair-dark-blue);
+      font-weight: 600;
+    }
+
+    .btn-yellow:hover {
+      background-color: #e6c200;
+      color: var(--unair-dark-blue);
+    }
+
+    /* ========== NAVBAR ========== */
+    .navbar {
+      background-color: var(--unair-white);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      padding: 15px 0;
+    }
+
+    .navbar.scrolled {
+      background-color: rgba(255, 255, 255, 0.98) !important;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      padding: 10px 0;
+    }
+
+    .navbar-brand img {
+      height: 50px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link {
+      color: var(--unair-dark-blue);
+      font-weight: 500;
+      margin: 0 10px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--unair-blue);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background-color: var(--unair-yellow);
+      transition: width 0.3s;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* ========== HERO BANNER ========== */
+    .main-banner {
+      background: linear-gradient(135deg, var(--unair-blue) 0%, var(--unair-dark-blue) 100%);
+      padding: 120px 0;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .main-banner::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 100%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,215,0,0.1) 0%, rgba(255,215,0,0) 70%);
+      z-index: 1;
+    }
+
+    .header-text {
+      position: relative;
+      z-index: 3;
+      padding: 30px;
+      background-color: rgba(0, 86, 179, 0.8);
+      border-radius: 15px;
+      color: white;
+    }
+
+    .category {
+      background-color: var(--unair-yellow);
+      color: var(--unair-dark-blue);
+      padding: 5px 15px;
+      border-radius: 30px;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+
+    .header-text h2 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+      color: white;
+    }
+
+    .header-text p {
+      font-size: 1.1rem;
+      margin-bottom: 30px;
+      max-width: 600px;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .main-button a {
+      background-color: var(--unair-yellow);
+      color: var(--unair-dark-blue);
+      padding: 12px 30px;
+      border-radius: 15px;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: inline-block;
+    }
+
+    .main-button a:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+    }
+
+    .icon-button a {
+      color: white;
+      display: flex;
+      align-items: center;
+      transition: all 0.3s;
+    }
+
+    .icon-button a:hover {
+      color: var(--unair-yellow);
+    }
+
+    .icon-button i {
+      background-color: rgba(255, 255, 255, 0.2);
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin-right: 10px;
+      transition: all 0.3s;
+    }
+
+    .icon-button a:hover i {
+      background-color: var(--unair-yellow);
+      color: var(--unair-dark-blue);
+    }
+
+    .floating-image {
+      animation: float 6s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+      padding: 20px;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+      100% { transform: translateY(0px); }
+    }
+
+    /* ========== ABOUT SECTION ========== */
+    .about-section {
+      background-color: var(--unair-white);
+    }
+
+    .accordion-button {
+      background-color: var(--unair-light-yellow);
+      color: var(--unair-dark-blue);
+      font-weight: 600;
+      padding: 15px 20px;
+      border: none;
+      box-shadow: none;
+    }
+
+    .accordion-button:not(.collapsed) {
+      background-color: var(--unair-yellow);
+      color: var(--unair-dark-blue);
+    }
+
+    .accordion-button::after {
+      background-size: 1rem;
+    }
+
+    .accordion-button:focus {
+      box-shadow: none;
+      border-color: var(--unair-yellow);
+    }
+
+    .accordion-body {
+      padding: 20px;
+      background-color: var(--unair-white);
+      border-left: 3px solid var(--unair-yellow);
+    }
+
+    /* ========== PARKING IMAGES ========== */
+    .parking-section {
+      background-color: var(--unair-gray);
+    }
+
+    .parking-card {
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      margin-bottom: 30px;
+      background-color: var(--unair-white);
+    }
+
+    .parking-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .parking-card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+
+    .parking-card .card-body {
+      padding: 20px;
+    }
+
+    .parking-card h4 {
+      color: var(--unair-dark-blue);
+      margin-bottom: 10px;
+    }
+
+    .parking-card p {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+
+    /* ========== FEATURES SECTION ========== */
+    .features-section {
+      background-color: var(--unair-light-yellow);
+    }
+
+    .feature-card {
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      border: none;
+      background-color: var(--unair-white);
+      height: 100%;
+      padding: 30px;
+      border-radius: 10px;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-icon {
+      color: var(--unair-yellow);
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    /* ========== CONTACT SECTION ========== */
+    .contact-section {
+      background-color: var(--unair-white);
+    }
+
+    .contact-info h2 {
+      margin-bottom: 20px;
+    }
+
+    .contact-details {
+      margin-top: 30px;
+    }
+
+    .contact-details p {
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+    }
+
+    .contact-details i {
+      color: var(--unair-yellow);
+      font-size: 1.2rem;
+      margin-right: 15px;
+      width: 25px;
+      text-align: center;
+    }
+
+    .contact-form {
+      background-color: var(--unair-light-yellow);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .contact-form:hover {
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-control {
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+
+    .form-control:focus {
+      border-color: var(--unair-blue);
+      box-shadow: 0 0 0 0.25rem rgba(0, 86, 179, 0.25);
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      background-color: var(--unair-dark-blue);
+      color: white;
+      padding: 50px 0 20px;
+    }
+
+    .footer-logo img {
+      height: 50px;
+      margin-bottom: 20px;
+    }
+
+    .footer-about p {
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 20px;
+    }
+
+    .social-icons a {
+      color: white;
+      font-size: 1.2rem;
+      margin-right: 15px;
+      transition: all 0.3s;
+    }
+
+    .social-icons a:hover {
+      color: var(--unair-yellow);
+      transform: translateY(-3px);
+    }
+
+    .footer-links h5 {
+      color: white;
+      margin-bottom: 20px;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .footer-links h5::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 2px;
+      background-color: var(--unair-yellow);
+    }
+
+    .footer-links ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: rgba(255,255,255,0.7);
+      display: flex;
+      align-items: center;
+    }
+
+    .footer-links a:hover {
+      color: var(--unair-yellow);
+      padding-left: 5px;
+    }
+
+    .footer-links i {
+      margin-right: 10px;
+      font-size: 0.8rem;
+    }
+
+    .footer-contact p {
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .footer-contact i {
+      color: var(--unair-yellow);
+      margin-right: 10px;
+      width: 20px;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 20px;
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    .footer-bottom p {
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 0;
+    }
+
+    /* ========== RESPONSIVE STYLES ========== */
+    @media (max-width: 1199.98px) {
+      .header-text h2 {
+        font-size: 2.5rem;
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      .main-banner {
+        padding: 100px 0;
+      }
+      
+      .header-text h2 {
+        font-size: 2.2rem;
+      }
+      
+      .owl-nav {
+        padding: 0 20px;
+      }
+      
+      .owl-prev, .owl-next {
+        width: 45px;
+        height: 45px;
+        font-size: 1.3rem !important;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .main-banner {
+        padding: 80px 0;
+      }
+      
+      .header-text {
+        margin-top: 30px;
+        background-color: rgba(0, 86, 179, 0.9);
+      }
+      
+      .header-text h2 {
+        font-size: 1.8rem;
+      }
+      
+      .buttons {
+        flex-direction: column;
+      }
+
+      .navbar-brand img {
+        height: 40px;
+      }
+      
+      .owl-prev, .owl-next {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem !important;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .section {
+        padding: 60px 0;
+      }
+      
+      .section-title h2 {
+        font-size: 1.8rem;
+      }
+      
+      .header-text h2 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========== NAVIGATION ========== -->
+  <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <img src="{{ url_for('static', filename='images/logo-unair.png') }}" alt="UNAIR Logo">
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/services">Scan Masuk</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/courses">Scan Keluar</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/team">Detail Kendaraan</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/events">Dashboard</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HERO BANNER ========== -->
+  <div class="main-banner" id="top">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="owl-carousel owl-banner">
+            <!-- Slide 2 -->
+            <div class="item">
+              <div class="row align-items-center">
+                <div class="col-lg-6">
+                  <div class="header-text">
+                    <span class="category">Best Performance</span>
+                    <h2>Sistem Parkir Cerdas GOR UNAIR</h2>
+                    <p>Teknologi terbaru untuk manajemen parkir otomatis di Gelanggang Olahraga Universitas Airlangga. Memberikan pengalaman parkir yang efisien dan aman.</p>
+                    <div class="buttons">
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <div class="floating-image text-center">
+                    <img src="{{ url_for('static', filename='images/parkir2.jpg') }}" alt="Smart Parking System" class="img-fluid" style="max-height: 400px;">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="item">
+              <div class="row align-items-center">
+                <div class="col-lg-6">
+                  <div class="header-text">
+                    <span class="category">Smart Solution</span>
+                    <h2>Parkir Digital Tanpa Antri</h2>
+                    <p>Dengan sistem deteksi plat otomatis, pengunjung GOR UNAIR dapat masuk dan keluar area parkir tanpa perlu mengantri di loket pembayaran.</p>
+                    <div class="buttons">
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <div class="floating-image text-center">
+                    <img src="{{ url_for('static', filename='images/parkir1.jpg') }}" alt="Digital Parking Illustration" class="img-fluid" style="max-height: 400px;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ABOUT SECTION ========== -->
+  <section class="section about-section" id="workflow">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-6 order-lg-1 order-2">
+          <div class="accordion" id="workflowAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingWorkflowOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWorkflowOne" aria-expanded="true">
+                  <i class="fas fa-car-side me-2"></i> 1. Kendaraan Masuk
+                </button>
+              </h2>
+              <div id="collapseWorkflowOne" class="accordion-collapse collapse show" aria-labelledby="headingWorkflowOne" data-bs-parent="#workflowAccordion">
+                <div class="accordion-body">
+                  Kamera cerdas kami secara otomatis mendeteksi dan mengambil gambar plat nomor kendaraan yang memasuki area parkir GOR UNAIR. Proses ini berlangsung tanpa campur tangan manual, memastikan efisiensi dan kecepatan.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingWorkflowTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWorkflowTwo" aria-expanded="false">
+                  <i class="fas fa-database me-2"></i> 2. Pencatatan Data
+                </button>
+              </h2>
+              <div id="collapseWorkflowTwo" class="accordion-collapse collapse" aria-labelledby="headingWorkflowTwo" data-bs-parent="#workflowAccordion">
+                <div class="accordion-body">
+                  Setiap plat nomor yang terdeteksi, beserta cap waktu masuknya, secara otomatis disimpan dalam database sistem kami. Data ini menjadi dasar untuk pelacakan dan pengelolaan parkir yang akurat di GOR UNAIR.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingWorkflowThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWorkflowThree" aria-expanded="false">
+                  <i class="fas fa-qrcode me-2"></i> 3. Verifikasi Keluar
+                </button>
+              </h2>
+              <div id="collapseWorkflowThree" class="accordion-collapse collapse" aria-labelledby="headingWorkflowThree" data-bs-parent="#workflowAccordion">
+                <div class="accordion-body">
+                  Untuk verifikasi keluar, pengguna memiliki opsi untuk memindai QR Code yang dihasilkan secara otomatis atau memasukkan plat nomor kendaraan secara manual. Sistem akan memverifikasi data dan mencatat waktu keluar.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5 offset-lg-1 order-lg-2 order-1 mb-lg-0 mb-5">
+          <div class="section-heading">
+            <h6><i class="fas fa-project-diagram me-2"></i> Alur Kerja</h6>
+            <h2>Pahami Langkah Kerja Sistem Parkir GOR UNAIR</h2>
+            <p>Sistem kami dirancang khusus untuk mengoptimalkan manajemen parkir GOR UNAIR melalui deteksi plat nomor kendaraan yang cepat dan akurat. Kami menawarkan solusi otomatis untuk memantau setiap kendaraan, dari masuk hingga keluar, memastikan efisiensi dan keamanan yang lebih baik di area parkir GOR UNAIR.</p>
+            <div class="mt-4">
+
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer>
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-6 mb-5 mb-lg-0">
+          <div class="footer-logo">
+            <img src="{{ url_for('static', filename='images/logo-unair.png') }}" alt="UNAIR Logo">
+          </div>
+          <div class="footer-about">
+            <p>Sistem Parkir Otomatis GOR Universitas Airlangga - Solusi canggih untuk manajemen parkir yang efisien dan aman.</p>
+          </div>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
+          <div class="footer-links">
+            <h5>Tautan Cepat</h5>
+            <ul>
+              <li><a href="/"><i class="fas fa-chevron-right"></i> Beranda</a></li>
+              <li><a href="/services"><i class="fas fa-chevron-right"></i> Scan Masuk</a></li>
+              <li><a href="/courses"><i class="fas fa-chevron-right"></i> Scan Keluar</a></li>
+              <li><a href="/team"><i class="fas fa-chevron-right"></i> Detail Kendaraan</a></li>
+              <li><a href="/events"><i class="fas fa-chevron-right"></i> Dashboard</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="footer-contact">
+            <h5>Jam Operasional</h5>
+            <p><i class="far fa-clock"></i> Senin - Jumat: 06:00 - 22:00</p>
+            <p><i class="far fa-clock"></i> Sabtu - Minggu: 07:00 - 21:00</p>
+            
+            <h5 class="mt-4">Hubungi Kami</h5>
+            <p><i class="fas fa-map-marker-alt"></i> GOR UNAIR, Surabaya</p>
+            <p><i class="fas fa-phone-alt"></i> (031) 1234 5678</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2023 Sistem Parkir GOR UNAIR. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== SCRIPTS ========== -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+  <script>
+    // Initialize Owl Carousel
+    $(document).ready(function(){
+      $(".owl-banner").owlCarousel({
+        items: 1,
+        loop: true,
+        autoplay: true,
+        autoplayTimeout: 7000,
+        autoplayHoverPause: true,
+        nav: true,
+        dots: false,
+        animateOut: 'fadeOut',
+        navText: ["<i class='fa fa-chevron-left'></i>","<i class='fa fa-chevron-right'></i>"],
+        responsive: {
+          0: {
+            stagePadding: 20
+          },
+          768: {
+            stagePadding: 0
+          }
+        }
+      });
+
+      // Smooth scrolling for navigation links
+      $('a[href*="#"]').on('click', function(e) {
+        e.preventDefault();
+        $('html, body').animate(
+          {
+            scrollTop: $($(this).attr('href')).offset().top - 70,
+          },
+          500,
+          'linear'
+        );
+      });
+
+      // Add shadow to navbar on scroll
+      $(window).scroll(function() {
+        if ($(this).scrollTop() > 50) {
+          $('.navbar').addClass('scrolled');
+          $('.navbar-brand img').css('height', '40px');
+        } else {
+          $('.navbar').removeClass('scrolled');
+          $('.navbar-brand img').css('height', '50px');
+        }
+      });
+
+      // Animation on scroll
+      function animateOnScroll() {
+        $('.feature-card, .parking-card').each(function() {
+          var position = $(this).offset().top;
+          var scroll = $(window).scrollTop();
+          var windowHeight = $(window).height();
+          
+          if (scroll + windowHeight > position + 100) {
+            $(this).addClass('animate__animated animate__fadeInUp');
+          }
+        });
+      }
+
+      // Run animation on load and scroll
+      $(window).on('load scroll', animateOnScroll);
+    });
+  </script>
+</body>
+</html>

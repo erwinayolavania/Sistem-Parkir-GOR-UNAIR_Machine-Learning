@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Events - Sistem Manajemen Kendaraan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #495057;
+        }
+
+        .dashboard-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+            background: #ffffff;
+        }
+
+        .card-content {
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .icon-wrapper {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 80px;
+            height: 80px;
+            box-shadow: 0 8px 20px rgba(108, 117, 125, 0.25);
+        }
+
+        .status-parked .icon-wrapper {
+            background: linear-gradient(135deg, #adb5bd, #868e96);
+        }
+
+        .status-out .icon-wrapper {
+            background: linear-gradient(135deg, #495057, #343a40);
+        }
+
+        .metric-value {
+            color: #212529;
+            font-weight: 800;
+            font-size: 3rem;
+            margin: 0.5rem 0;
+            text-shadow: none;
+        }
+
+        .text-info h4 {
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .text-info p {
+            color: #6c757d;
+        }
+
+        .text-info .category {
+            color: #868e96;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-panel {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid #dee2e6;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: #495057;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .panel-header h3 {
+            margin: 0;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .panel-body {
+            padding: 2rem;
+            background: #ffffff;
+        }
+
+        .log-item {
+            background: #f8f9fa;
+            border-left: 4px solid #6c757d;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 0 10px 10px 0;
+            transition: all 0.3s ease;
+            color: #495057;
+        }
+
+        .log-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .log-item.entry {
+            border-left-color: #adb5bd;
+        }
+
+        .log-item.exit {
+            border-left-color: #343a40;
+        }
+
+        .log-item.auto-entry {
+            border-left-color: #6c757d;
+        }
+
+        .vehicle-table {
+            background: #ffffff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: #495057;
+        }
+
+        .table {
+            color: #495057;
+            margin-bottom: 0;
+        }
+
+        .table th {
+            border-color: #dee2e6;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .table td {
+            border-color: #dee2e6;
+            color: #495057;
+        }
+
+        .table-striped > tbody > tr:nth-of-type(odd) > td {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-in {
+            background: rgba(173, 181, 189, 0.2);
+            color: #495057;
+            border: 1px solid #adb5bd;
+        }
+
+        .status-out {
+            background: rgba(52, 58, 64, 0.2);
+            color: #343a40;
+            border: 1px solid #343a40;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.25);
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(108, 117, 125, 0.35);
+            background: linear-gradient(135deg, #495057, #343a40);
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-heading h2 {
+            color: #212529;
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: none;
+        }
+
+        .section-heading h6 {
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        .section-heading p {
+            color: #495057;
+            font-size: 1.1rem;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .spinner-border-sm {
+            color: #6c757d;
+        }
+
+        .text-primary {
+            color: #6c757d !important;
+        }
+
+        .text-success {
+            color: #adb5bd !important;
+        }
+
+        .text-danger {
+            color: #343a40 !important;
+        }
+
+        .text-warning {
+            color: #868e96 !important;
+        }
+
+        .text-info {
+            color: #6c757d !important;
+        }
+
+        .text-muted {
+            color: #6c757d !important;
+        }
+
+        .text-center.text-muted {
+            color: #868e96 !important;
+        }
+
+        .text-center.text-danger {
+            color: #495057 !important;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .current-time {
+            background: #ffffff;
+            color: #495057;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .badge {
+            background-color: #6c757d !important;
+            color: white;
+        }
+
+        .bg-primary {
+            background-color: #6c757d !important;
+        }
+
+        code {
+            background: #f8f9fa;
+            color: #495057;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #dee2e6;
+        }
+
+        /* Custom scrollbar for webkit browsers */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #8e9296;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #929598;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #adb5bd;
+        }
+
+        /* Status icons styling */
+        .fas.fa-check-circle {
+            color: #28a745 !important;
+        }
+
+        .fas.fa-times-circle {
+            color: #dc3545 !important;
+        }
+
+        /* Activity icons */
+        .fas.fa-sign-in-alt.text-success {
+            color: #adb5bd !important;
+        }
+
+        .fas.fa-sign-out-alt.text-danger {
+            color: #343a40 !important;
+        }
+
+        .fas.fa-robot.text-info {
+            color: #6c757d !important;
+        }
+
+        /* Search section styling to match reference */
+        .search-section {
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #dee2e6;
+        }
+
+        .search-section h3 {
+            color: #495057;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .search-input-group .form-group {
+            flex: 1;
+        }
+
+        .search-input-group label {
+            color: #495057;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .search-input-group input {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: #495057;
+            width: 100%;
+        }
+
+        .search-input-group input:focus {
+            background: #ffffff;
+            border-color: #6c757d;
+            box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+            outline: none;
+        }
+
+        .search-input-group input::placeholder {
+            color: #6c757d;
+        }
+
+        .search-btn {
+            background: #6c757d;
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            height: fit-content;
+        }
+
+        .search-btn:hover {
+            background: #495057;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="section dashboard-vehicle-overview py-5" id="dashboard-vehicle-overview">
+        <div class="container">
+            <!-- Heading -->
+            <div class="row justify-content-center mb-4">
+                <div class="col-lg-8 text-center">
+                    <div class="section-heading">
+                        <h6>Dashboard Kendaraan</h6>
+                        <h2>Ringkasan Armada & Aktivitas</h2>
+                        <p>Pantau status kendaraan Anda secara real-time dan analisis tren harian.</p>
+                        <div class="current-time" id="currentTime">
+                            <i class="fas fa-clock"></i> <span id="timeDisplay">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards Section -->
+            <div class="row justify-content-center g-4">
+                <!-- Card: Total Kendaraan Parkir -->
+                <div class="col-lg-5 col-md-6">
+                    <div class="dashboard-card status-parked fade-in-up">
+                        <div class="card-content">
+                            <div class="icon-wrapper"><i class="fas fa-parking fa-3x"></i></div>
+                            <div class="text-info">
+                                <span class="category">Status Saat Ini</span>
+                                <h4>Total Kendaraan Parkir</h4>
+                                <h2 class="metric-value" id="totalParked">
+                                    <div class="spinner-border spinner-border-sm" role="status"></div>
+                                </h2>
+                                <p>Dari total kendaraan terdaftar</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Total Kendaraan Keluar Hari Ini -->
+                <div class="col-lg-5 col-md-6">
+                    <div class="dashboard-card status-out fade-in-up" style="animation-delay: 0.2s">
+                        <div class="card-content">
+                            <div class="icon-wrapper"><i class="fas fa-route fa-3x"></i></div>
+                            <div class="text-info">
+                                <span class="category">Aktivitas Hari Ini</span>
+                                <h4>Kendaraan Sudah Keluar</h4>
+                                <h2 class="metric-value" id="totalExited">
+                                    <div class="spinner-border spinner-border-sm" role="status"></div>
+                                </h2>
+                                <p>Pada tanggal <span id="todayDate">Loading...</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="row mt-5 g-4">
+                <!-- Daftar Kendaraan Aktif -->
+                <div class="col-lg-8 col-md-12">
+                    <div class="dashboard-panel fade-in-up" style="animation-delay: 0.4s">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-car"></i> Kendaraan Aktif di Parkir</h3>
+                            <button class="btn refresh-btn btn-sm" onclick="loadActiveVehicles()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="panel-body">
+                            <div class="vehicle-table">
+                                <table class="table table-striped mb-0">
+                                    <thead class="table-header">
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Plat Nomor</th>
+                                            <th>QR Token</th>
+                                            <th>Waktu Masuk</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="activeVehiclesTable">
+                                        <tr>
+                                            <td colspan="5" class="text-center">
+                                                <div class="loading">
+                                                    <div class="spinner-border text-primary" role="status">
+                                                        <span class="visually-hidden">Loading...</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Log Aktivitas -->
+                <div class="col-lg-4 col-md-12">
+                    <div class="dashboard-panel fade-in-up" style="animation-delay: 0.6s">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-history"></i> Log Aktivitas</h3>
+                            <button class="btn refresh-btn btn-sm" onclick="loadSystemLogs()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="panel-body" style="max-height: 500px; overflow-y: auto;">
+                            <div id="systemLogs">
+                                <div class="loading">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Model & Database -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="dashboard-panel fade-in-up" style="animation-delay: 0.8s">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-cogs"></i> Status Sistem</h3>
+                            <button class="btn refresh-btn btn-sm" onclick="checkModelStatus()">
+                                <i class="fas fa-sync-alt"></i> Check Status
+                            </button>
+                        </div>
+                        <div class="panel-body">
+                            <div class="row" id="systemStatus">
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div id="yoloStatus" class="spinner-border text-warning" role="status"></div>
+                                        <p class="mt-2">YOLO Model</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div id="ocrStatus" class="spinner-border text-warning" role="status"></div>
+                                        <p class="mt-2">OCR Model</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div id="dbStatus" class="spinner-border text-warning" role="status"></div>
+                                        <p class="mt-2">Database</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div id="overallStatus" class="spinner-border text-warning" role="status"></div>
+                                        <p class="mt-2">Overall Status</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const options = { 
+                timeZone: 'Asia/Jakarta',
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('timeDisplay').textContent = now.toLocaleDateString('id-ID', options);
+            document.getElementById('todayDate').textContent = now.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'long', 
+                year: 'numeric'
+            });
+        }
+
+        // Search vehicle function
+        function searchVehicle() {
+            const searchInput = document.getElementById('searchInput').value.trim();
+            if (!searchInput) {
+                alert('Silakan masukkan plat nomor kendaraan');
+                return;
+            }
+            
+            // Simulate search functionality
+            console.log('Searching for vehicle:', searchInput);
+            alert(`Mencari data kendaraan dengan plat nomor: ${searchInput}`);
+        }
+
+        // Load active vehicles
+        async function loadActiveVehicles() {
+            try {
+                const response = await fetch('/api/vehicles/active');
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                const tbody = document.getElementById('activeVehiclesTable');
+                const totalParked = document.getElementById('totalParked');
+                
+                totalParked.textContent = data.count;
+                
+                if (data.vehicles.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Tidak ada kendaraan aktif</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.vehicles.map((vehicle, index) => `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${vehicle.plat_nomor}</strong></td>
+                        <td><code>${vehicle.qr_token}</code></td>
+                        <td>${formatDateTime(vehicle.waktu_masuk)}</td>
+                        <td><span class="status-badge status-in">Di Parkir</span></td>
+                    </tr>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error loading active vehicles:', error);
+                document.getElementById('activeVehiclesTable').innerHTML = 
+                    `<tr><td colspan="5" class="text-center text-danger">Error: ${error.message}</td></tr>`;
+            }
+        }
+
+        // Load all vehicles for exit count
+        async function loadAllVehicles() {
+            try {
+                const response = await fetch('/api/vehicles');
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                const today = new Date().toISOString().split('T')[0];
+                const exitedToday = data.vehicles.filter(vehicle => 
+                    vehicle.status_keluar === 1 && 
+                    vehicle.waktu_keluar && 
+                    vehicle.waktu_keluar.startsWith(today)
+                ).length;
+                
+                document.getElementById('totalExited').textContent = exitedToday;
+                
+            } catch (error) {
+                console.error('Error loading all vehicles:', error);
+                document.getElementById('totalExited').textContent = '?';
+            }
+        }
+
+        // Load system logs
+        async function loadSystemLogs() {
+            try {
+                const response = await fetch('/api/logs?limit=20');
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                const logsContainer = document.getElementById('systemLogs');
+                
+                if (data.logs.length === 0) {
+                    logsContainer.innerHTML = '<div class="text-center text-muted">Tidak ada log aktivitas</div>';
+                    return;
+                }
+
+                logsContainer.innerHTML = data.logs.map(log => {
+                    const logClass = log.activity_type.toLowerCase().replace('_', '-');
+                    const icon = getActivityIcon(log.activity_type);
+                    
+                    return `
+                        <div class="log-item ${logClass}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong><i class="${icon}"></i> ${log.plat_nomor}</strong>
+                                    <p class="mb-1 small">${log.details}</p>
+                                    <small class="text-muted">${formatDateTime(log.timestamp)}</small>
+                                </div>
+                                <span class="badge bg-primary">${log.activity_type}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Error loading system logs:', error);
+                document.getElementById('systemLogs').innerHTML = 
+                    `<div class="text-center text-danger">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Check model status
+        async function checkModelStatus() {
+            try {
+                const response = await fetch('/model_status');
+                const data = await response.json();
+                
+                updateStatusIcon('yoloStatus', data.yolo_loaded);
+                updateStatusIcon('ocrStatus', data.ocr_loaded);
+                updateStatusIcon('dbStatus', data.database_connected);
+                updateStatusIcon('overallStatus', data.all_loaded && data.database_connected);
+                
+            } catch (error) {
+                console.error('Error checking model status:', error);
+                ['yoloStatus', 'ocrStatus', 'dbStatus', 'overallStatus'].forEach(id => {
+                    updateStatusIcon(id, false);
+                });
+            }
+        }
+
+        // Helper functions
+        function updateStatusIcon(elementId, isOnline) {
+            const element = document.getElementById(elementId);
+            if (isOnline) {
+                element.innerHTML = '<i class="fas fa-check-circle fa-2x"></i>';
+            } else {
+                element.innerHTML = '<i class="fas fa-times-circle fa-2x"></i>';
+            }
+        }
+
+        function getActivityIcon(activityType) {
+            switch(activityType) {
+                case 'ENTRY': return 'fas fa-sign-in-alt text-success';
+                case 'EXIT': return 'fas fa-sign-out-alt text-danger';
+                case 'AUTO_ENTRY': return 'fas fa-robot text-info';
+                default: return 'fas fa-info-circle';
+            }
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Auto refresh functions
+        function startAutoRefresh() {
+            // Refresh setiap 30 detik
+            setInterval(() => {
+                loadActiveVehicles();
+                loadAllVehicles();
+            }, 30000);
+
+            // Refresh logs setiap 1 menit
+            setInterval(() => {
+                loadSystemLogs();
+            }, 60000);
+
+            // Check status setiap 2 menit
+            setInterval(() => {
+                checkModelStatus();
+            }, 120000);
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // Load all data
+            loadActiveVehicles();
+            loadAllVehicles();
+            checkModelStatus();
+            
+            // Start auto refresh
+            startAutoRefresh();
+            
+            console.log('Dashboard initialized successfully');
+        });
+
+        // Add Enter key support for search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchVehicle();
+            }
+        });
+    </script>
+</body>
+</html>

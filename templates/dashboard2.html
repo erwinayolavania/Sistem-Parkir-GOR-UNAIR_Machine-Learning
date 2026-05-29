@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - Easy Park</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <style>
+    body {
+      background: #f7f9fa;
+      min-height: 100vh;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #222;
+    }
+    .main-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #191919;
+      border-radius: 22px;
+      padding: 18px 32px;
+      margin-bottom: 36px;
+      box-shadow: 0 2px 12px rgba(60,60,60,0.10);
+      border: 1px solid #ececec;
+      gap: 16px;
+    }
+    .main-navbar .logo {
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+    .main-navbar .nav-menu {
+      display: flex;
+      gap: 18px;
+    }
+    .main-navbar .nav-menu a {
+      text-decoration: none;
+      color: #fff;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 999px;
+      transition: background 0.18s cubic-bezier(.4,0,.2,1), color 0.18s cubic-bezier(.4,0,.2,1), box-shadow 0.18s cubic-bezier(.4,0,.2,1);
+    }
+    .main-navbar .nav-menu a:hover,
+    .main-navbar .nav-menu a.active {
+      background: #434f59;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(60,60,60,0.08);
+    }
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .dashboard-header {
+      background: #16222c;
+      border-radius: 28px;
+      box-shadow: 0 6px 24px rgba(60,60,60,0.10);
+      border: none;
+      margin-bottom: 32px;
+      padding: 40px 24px 32px 24px;
+      color: #fff;
+      text-align: center;
+    }
+    .dashboard-header h6 {
+      letter-spacing:2px;
+      font-size:1rem;
+      font-weight:700;
+      margin-bottom:8px;
+      color: #fff;
+    }
+    .dashboard-header h2 {
+      font-size:2.3rem;
+      font-weight:800;
+      margin-bottom:10px;
+      color: #fff;
+    }
+    .dashboard-header p {
+      color:#e0e0e0;
+      font-size:1.13rem;
+      margin-bottom:16px;
+    }
+    .current-time {
+      background: #191919;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-top: 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .metric-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(64, 64, 62, 0.08);
+      transition: all 0.3s ease;
+      border: 1px solid #ececec;
+      margin-bottom: 24px;
+      height: auto;
+    }
+    .metric-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(64, 64, 62, 0.12);
+    }
+    .metric-card .icon-metric {
+      font-size: 2rem;
+      color: #16222c;
+      margin-bottom: 12px;
+    }
+    .metric-card h6 {
+      color: #888;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .metric-value {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #222;
+      margin: 8px 0;
+    }
+    .metric-card small {
+      color: #888;
+      font-size: 0.8rem;
+    }
+    .charts-row {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .chart-card-large {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(180,180,180,0.06);
+      border: 1px solid #ececec;
+      flex: 1;
+      min-width: 350px;
+    }
+    .chart-card-small {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(180,180,180,0.06);
+      border: 1px solid #ececec;
+      width: 300px;
+      min-width: 300px;
+    }
+    .chart-title {
+      color: #222;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chart-container {
+      height: 300px;
+      position: relative;
+    }
+    .data-table {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(180,180,180,0.06);
+      border: 1px solid #ececec;
+      margin-bottom: 24px;
+    }
+    .table-header {
+      background: #191919;
+      color: #fff;
+      padding: 20px 24px;
+      margin: 0;
+    }
+    .table-header h5 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .table {
+      margin: 0;
+      font-size: 15px;
+    }
+    .table thead th {
+      background: #191919;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      padding: 16px;
+      font-size: 14px;
+    }
+    .table tbody td {
+      padding: 16px;
+      vertical-align: middle;
+      border-color: #ececec;
+      color: #222;
+    }
+    .table tbody tr {
+      min-height: 60px;
+    }
+    .table tbody tr:hover {
+      background-color: #f2f4f7;
+    }
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .status-in {
+      background: #eafaf1;
+      color: #388e3c;
+      border: 1px solid #b6e6c8;
+    }
+    .status-out {
+      background: #fff0f0;
+      color: #c0392b;
+      border: 1px solid #f8d7da;
+    }
+    .log-panel {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(180,180,180,0.06);
+      border: 1px solid #ececec;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .log-item {
+      padding: 16px 20px;
+      border-bottom: 1px solid #ececec;
+      transition: all 0.3s ease;
+    }
+    .log-item:hover {
+      background: #f2f4f7;
+      transform: translateX(3px);
+    }
+    .log-item:last-child {
+      border-bottom: none;
+    }
+    .refresh-btn {
+      background: #ececec;
+      border: none;
+      border-radius: 8px;
+      color: #222;
+      padding: 8px 16px;
+      transition: all 0.3s ease;
+      font-size: 0.85rem;
+    }
+    .refresh-btn:hover {
+      background: #f2f4f7;
+      color: #222;
+      transform: scale(1.05);
+    }
+    .btn-light {
+      background: #fff;
+      border: 1px solid #ececec;
+      color: #222;
+    }
+    .btn-light:hover {
+      background: #ececec;
+      border-color: #888;
+      color: #222;
+    }
+    .spinner-custom {
+      border: 3px solid #ececec;
+      border-top: 3px solid #191919;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .badge.bg-primary {
+      background: #191919 !important;
+      color: #fff;
+    }
+    .text-muted {
+      color: #888 !important;
+    }
+    @media (max-width: 768px) {
+      .main-navbar {
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px 10px;
+      }
+      .main-container {
+        padding: 16px;
+      }
+      .charts-row {
+        flex-direction: column;
+      }
+      .chart-card-small {
+        width: 100%;
+        min-width: auto;
+      }
+      .metric-value {
+        font-size: 1.8rem;
+      }
+      .dashboard-header h1 {
+        font-size: 1.6rem;
+      }
+      .table {
+        font-size: 14px;
+      }
+    }
+    @media (max-width: 576px) {
+      .dashboard-header {
+        padding: 24px 16px;
+      }
+      .metric-card {
+        padding: 20px 16px;
+      }
+      .chart-card-large,
+      .chart-card-small {
+        padding: 20px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+    <nav class="main-navbar">
+        <div class="logo">
+          <img src="{{ url_for('static', filename='assets/images/Easypark.png') }}" alt="EasyPark Logo" style="height: 50px;">
+        </div>
+        <div class="nav-menu">
+            <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+            <a href="{{ url_for('masuk') }}" class="{% if request.endpoint == 'masuk' %}active{% endif %}">Scan Vehicle</a>
+            <a href="{{ url_for('info_kendaraan') }}" class="{% if request.endpoint == 'info_kendaraan' %}active{% endif %}">Vehicle Information</a>
+            <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+        </div>
+    </nav>
+  <div class="main-container">
+  <!-- Header Dashboard -->
+  <div class="dashboard-header">
+    <h6>VEHICLE DASHBOARD</h6>
+    <h2>Fleet & Activity Summary</h2>
+    <p>Monitor your vehicle status in real-time and analyze daily trends.</p>
+    <div class="d-flex justify-content-center align-items-center" style="margin-top:8px;">
+      <div class="current-time shadow-lg px-4 py-2 d-flex align-items-center gap-2"
+          id="currentTime">
+        <span class="d-flex align-items-center justify-content-center"
+              style="background: #fff; border-radius: 50%; width: 36px; height: 36px; margin-right: 10px; box-shadow: 0 2px 8px rgba(60,60,60,0.10);">
+          <i class="fas fa-clock fa-lg" style="color:#40403E; animation: pulse 1.2s infinite alternate;"></i>
+        </span>
+        <span id="timeDisplay" style="letter-spacing:1px; font-weight:700; color:#fff; font-size:1.08em; text-shadow:0 2px 8px #2222;">
+          Loading time...
+        </span>
+      </div>
+    </div>
+  </div>
+  <style>
+  @keyframes pulse {
+    0% { filter: brightness(1); }
+    100% { filter: brightness(1.5); }
+  }
+  </style>
+
+    <!-- Metric Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <div class="icon-metric"><i class="fas fa-parking"></i></div>
+          <h6>VEHICLES PARKED</h6>
+          <div class="metric-value" id="totalParked">
+            <div class="spinner-custom"></div>
+          </div>
+          <small>Currently in parking</small>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <div class="icon-metric"><i class="fas fa-sign-out-alt"></i></div>
+          <h6>EXITED TODAY</h6>
+          <div class="metric-value" id="totalExited">
+            <div class="spinner-custom"></div>
+          </div>
+          <small>Today's activity</small>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <div class="icon-metric"><i class="fas fa-sign-in-alt"></i></div>
+          <h6>ENTERED TODAY</h6>
+          <div class="metric-value" id="totalEntered">
+            <div class="spinner-custom"></div>
+          </div>
+          <small>Newly entered vehicles</small>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <div class="icon-metric"><i class="fas fa-chart-line"></i></div>
+          <h6>TOTAL</h6>
+          <div class="metric-value" id="totalTransactions">
+            <div class="spinner-custom"></div>
+          </div>
+          <small>All time</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <div class="chart-card-large">
+        <div class="chart-title">
+          <span><i class="fas fa-chart-area"></i> Weekly Activity Trend</span>
+          <button class="refresh-btn" onclick="refreshCharts()">
+            <i class="fas fa-sync-alt"></i> Refresh
+          </button>
+        </div>
+        <div class="chart-container">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card-small">
+        <div class="chart-title">
+          <span><i class="fas fa-chart-pie"></i> Vehicle Status</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="statusChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Tables Row -->
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="data-table">
+          <div class="table-header">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5><i class="fas fa-car"></i> Active Vehicles in Parking</h5>
+              <button class="btn btn-light btn-sm" onclick="loadActiveVehicles()">
+                <i class="fas fa-sync-alt"></i> Refresh
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Plate Number</th>
+                  <th>Entry Time</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="activeVehiclesTable">
+                <tr>
+                  <td colspan="5" class="text-center">
+                    <div class="spinner-custom"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="log-panel">
+          <div class="table-header">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5><i class="fas fa-history"></i> Real-time Activity Log</h5>
+              <button class="btn btn-light btn-sm" onclick="loadSystemLogs()">
+                <i class="fas fa-sync-alt"></i> Refresh
+              </button>
+            </div>
+          </div>
+          <div id="systemLogs">
+            <div class="text-center p-4">
+              <div class="spinner-custom"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let weeklyChart, statusChart;
+
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('timeDisplay').textContent = now.toLocaleString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+
+    function calculateDuration(startTime) {
+      const start = new Date(startTime);
+      const now = new Date();
+      const diff = now - start;
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      return `${hours}h ${minutes}m`;
+    }
+
+    async function loadActiveVehicles() {
+      try {
+        const res = await fetch('/api/vehicles/active');
+        const data = await res.json();
+        const tbody = document.getElementById('activeVehiclesTable');
+        document.getElementById('totalParked').textContent = data.count || 0;
+
+        if (!data.vehicles || data.vehicles.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No active vehicles</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = data.vehicles.map((v, i) => `
+          <tr>
+            <td><strong>${i + 1}</strong></td>
+            <td><span class="badge bg-primary">${v.plat_nomor}</span></td>
+            <td>${formatDateTime(v.waktu_masuk)}</td>
+            <td><small class="text-muted">${calculateDuration(v.waktu_masuk)}</small></td>
+            <td><span class="status-badge status-in">In Parking</span></td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        document.getElementById('activeVehiclesTable').innerHTML = 
+          `<tr><td colspan="5" class="text-danger text-center">Failed to load data</td></tr>`;
+        console.error(e);
+      }
+    }
+
+    async function loadAllVehicles() {
+      try {
+        const res = await fetch('/api/vehicles');
+        const data = await res.json();
+        
+        if (!data.vehicles) return;
+
+        const today = new Date().toISOString().split('T')[0];
+        const exitedToday = data.vehicles.filter(v => 
+          v.status === 'keluar' && v.waktu_keluar?.startsWith(today)
+        ).length;
+        
+        const enteredToday = data.vehicles.filter(v => 
+          v.waktu_masuk?.startsWith(today)
+        ).length;
+
+        document.getElementById('totalExited').textContent = exitedToday;
+        document.getElementById('totalEntered').textContent = enteredToday;
+        document.getElementById('totalTransactions').textContent = data.vehicles.length;
+
+        updateStatusChart(data.vehicles);
+        updateWeeklyChart(data.vehicles);
+        
+      } catch (e) {
+        document.getElementById('totalExited').textContent = '?';
+        document.getElementById('totalEntered').textContent = '?';
+        document.getElementById('totalTransactions').textContent = '?';
+        console.error(e);
+      }
+    }
+
+    async function loadSystemLogs() {
+      try {
+        const res = await fetch('/api/logs');
+        const data = await res.json();
+        const container = document.getElementById('systemLogs');
+
+        if (!data.logs || data.logs.length === 0) {
+          container.innerHTML = '<div class="text-center text-muted p-4">No recent activity</div>';
+          return;
+        }
+
+        container.innerHTML = data.logs.map(log => {
+          const isEntry = log.activity_type === 'masuk';
+          const icon = isEntry ? 'fa-sign-in-alt' : 'fa-sign-out-alt';
+          const iconColor = isEntry ? 'color: #059669' : 'color: #dc2626';
+          const borderClass = isEntry ? 'border-start border-success border-3' : 'border-start border-danger border-3';
+          
+          return `
+            <div class="log-item ${borderClass}">
+              <div class="d-flex align-items-center">
+                <i class="fas ${icon} me-3 fs-5" style="${iconColor}"></i>
+                <div class="flex-grow-1">
+                  <strong style="color: #222">${log.plat_nomor}</strong>
+                  <div class="small text-muted">${formatDateTime(log.timestamp)}</div>
+                  <div class="small" style="color: #353a40">${log.details}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        document.getElementById('systemLogs').innerHTML = 
+          '<div class="text-danger text-center p-4">Failed to load log</div>';
+        console.error(e);
+      }
+    }
+
+    function updateStatusChart(vehicles) {
+      const activeCount = vehicles.filter(v => v.status === 'masuk' && !v.waktu_keluar).length;
+      const exitedCount = vehicles.filter(v => v.status === 'keluar').length;
+
+      if (statusChart) statusChart.destroy();
+
+      const ctx = document.getElementById('statusChart').getContext('2d');
+      statusChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['In Parking', 'Exited'],
+          datasets: [{
+            data: [activeCount, exitedCount],
+            backgroundColor: [
+              'rgba(56, 142, 60, 0.8)',
+              'rgba(220, 38, 38, 0.8)'
+            ],
+            borderColor: [
+              'rgba(56, 142, 60, 1)',
+              'rgba(220, 38, 38, 1)'
+            ],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#434f59',
+                font: {
+                  size: 12
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateWeeklyChart(vehicles) {
+      const last7Days = Array.from({length: 7}, (_, i) => {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        return date.toISOString().split('T')[0];
+      }).reverse();
+
+      const entryData = last7Days.map(date => 
+        vehicles.filter(v => v.waktu_masuk?.startsWith(date)).length
+      );
+
+      const exitData = last7Days.map(date => 
+        vehicles.filter(v => v.waktu_keluar?.startsWith(date)).length
+      );
+
+      const labels = last7Days.map(date => {
+        const d = new Date(date);
+        return d.toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
+      });
+
+      if (weeklyChart) weeklyChart.destroy();
+
+      const ctx = document.getElementById('weeklyChart').getContext('2d');
+      weeklyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Vehicle Entry',
+            data: entryData,
+            borderColor: 'rgba(56, 142, 60, 1)',
+            backgroundColor: 'rgba(56, 142, 60, 0.1)',
+            fill: true,
+            tension: 0.4
+          }, {
+            label: 'Vehicle Exit',
+            data: exitData,
+            borderColor: 'rgba(220, 38, 38, 1)',
+            backgroundColor: 'rgba(220, 38, 38, 0.1)',
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1,
+                color: '#888'
+              },
+              grid: {
+                color: '#ececec'
+              }
+            },
+            x: {
+              ticks: {
+                color: '#888'
+              },
+              grid: {
+                color: '#ececec'
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                color: '#434f59',
+                font: {
+                  size: 12
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function refreshCharts() {
+      loadAllVehicles();
+    }
+
+    function formatDateTime(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      return d.toLocaleString('en-US', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    // Initialize dashboard
+    document.addEventListener('DOMContentLoaded', () => {
+      updateTime();
+      setInterval(updateTime, 1000);
+      
+      loadActiveVehicles();
+      loadAllVehicles();
+      loadSystemLogs();
+      
+      // Auto refresh every 30 seconds
+      setInterval(() => {
+        loadActiveVehicles();
+        loadSystemLogs();
+      }, 30000);
+      
+      // Auto refresh charts every 5 minutes
+      setInterval(() => {
+        loadAllVehicles();
+      }, 300000);
+    });
+  </script>
+</body>
+</html>
